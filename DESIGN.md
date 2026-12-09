@@ -23,8 +23,18 @@
 
 The amber accent was already the camera-screen accent, so it ties the page to the camera's own UI. It is a warm tungsten, not acid, and the cool rim keeps it from being a single-accent identity.
 
-## Type
-Unchanged families (already cinematic): Big Shoulders Display for posters and h1/h2, Barlow Condensed for UI labels, Instrument Sans for body, IBM Plex Mono for readouts. Numbers use tabular figures.
+## Type (revised 2026-12-09, see css/system.css)
+- Newsreader for headings, in sentence case: a serif in the tradition of photo magazines and camera handbooks, readable at display sizes.
+- Schibsted Grotesk for interface and body text: sturdy and very legible at small sizes.
+- IBM Plex Mono only for camera readouts (f/2.8, 1/250, ISO 400), with tabular figures.
+- No all-caps condensed headings, and no widely tracked uppercase labels. Both are default "AI" typography.
+
+## Learning areas
+- Neutral greys, so photos are judged without a colour cast. The tungsten accent marks only primary actions, focus, the current page and progress.
+- The 3D stage is a plain studio sweep (a vertical gradient), not coloured glows.
+- One spacing scale (4, 8, 12, 16, 24, 32, 48, 64, 96 px). Large steps separate sections; small steps group items.
+- The Academy is a course: a sticky outline with progress, five modules, numbered lesson rows and a "continue" pointer. Lessons keep a 68-character reading measure.
+- Surfaces are flat. Only dialogs and the photo review lift off the page.
 
 ## Shape and texture
 - Radius: 12px for cards and stages, 8px for controls, 999px for chips only.

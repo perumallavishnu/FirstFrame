@@ -306,7 +306,7 @@
       h('div', null, h('small', null, 'SHUTTER'), P.fmtShutter(e.t)), h('div', null, h('small', null, 'APERTURE'), P.fmtAperture(e.N)), h('div', null, h('small', null, 'ISO'), Math.round(e.iso)), h('div', null, h('small', null, 'FOCAL'), Math.round(pl.cfg.f) + ' mm'));
     const meta = h('div', { class: 'mini' }, h('span', null, pl.state.mode + ' mode'), h('span', null, FF.lensById(pl.state.lens).short), h('span', null, 'WB ' + Math.round(pl.wbK) + ' K'), h('span', null, pl.state.stab === 'tripod' ? 'Tripod' : 'Hand-held'), h('span', null, 'Meter: ' + pl.meterInfo.region + ' EV ' + pl.meterInfo.EVm.toFixed(1)), e.flashOn ? h('span', null, 'Flash') : null);
     const issues = h('div', { class: 'grid', style: { gap: '6px' } }, a.issues.map((i) => h('div', { class: 'issue ' + i.level }, h('span', { class: 'dot' }), h('div', null, h('b', null, i.title), ' ', h('span', { class: 'muted' }, i.detail), i.fix ? h('div', { class: 'fix' }, 'Fix: ' + i.fix) : null))));
-    const mres = FF.missions && FF.missions.evaluate ? FF.missions.evaluate(shot) : null;
+    const mres = (FF.match && FF.match.active ? FF.match.evaluate(shot) : null) || (FF.missions && FF.missions.evaluate ? FF.missions.evaluate(shot) : null);
     const film = rvShots.length > 1 ? h('div', null, h('div', { class: 'small muted' }, rvShots.length + ' frames. Pick the sharpest one.'), h('div', { class: 'film' }, rvShots.map((s, i) => h('button', { type: 'button', 'aria-pressed': String(i === rvIdx), onclick: () => { rvIdx = i; renderReview(); } }, h('img', { src: s.thumb, alt: 'Frame ' + (i + 1) }))))) : null;
     const close = h('button', { class: 'btn primary', type: 'button', onclick: sim.closeReview }, 'Back to shooting');
     rv.replaceChildren(h('div', { class: 'rv' },

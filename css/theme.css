@@ -82,7 +82,7 @@ input[type="range"] { accent-color: var(--accent); }
 @keyframes view-focus { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .view.on .page-head h1 { animation: title-rise var(--dur-4) var(--ease) both; animation-delay: 60ms; }
 .view.on .page-head .lead { animation: view-focus var(--dur-3) var(--ease) both; animation-delay: 160ms; }
-@keyframes title-rise { from { clip-path: inset(0 0 100% 0); transform: translateY(.35em); } to { clip-path: inset(0 0 -10% 0); transform: none; } }
+@keyframes title-rise { from { opacity: 0; transform: translateY(.25em); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .view.on, .view.on .page-head h1, .view.on .page-head .lead { animation: none; }
   .nav a::after, .btn { transition: none; }

@@ -86,6 +86,16 @@
       if (st.mode) s.mode = oneOf(st.mode, FF.MODES.map((m) => m.id), 'mode');
       return ['meter', 'af', 'lens'];
     },
+    // Shot Match: a scene in M mode with exact aperture, shutter and ISO (iso: step index or 'auto')
+    'match/setup': (p, s) => {
+      if (p.scene) C.setScene(p.scene);
+      if (p.lens) C.setLens(p.lens, p.lens === 'prime' ? 50 : 30);
+      Object.assign(s, { mode: 'M', stab: p.stab === 'tripod' ? 'tripod' : 'hand', pan: false, flash: 'off', pop: false, ec: 0, meter: 'evaluative', afMode: 'oneshot', afArea: '1pt', aeLock: null, drive: 'single' });
+      s.aIdx = p.aIdx | 0; C.clampAperture();
+      s.tIdx = clamp(p.tIdx | 0, 0, P.SHUTTER_N - 1);
+      if (p.iso === 'auto') s.isoAuto = true; else { s.isoAuto = false; s.isoIdx = clamp(p.iso | 0, 0, P.ISO_N - 1); }
+      return ['meter', 'af', 'lens'];
+    },
     // missions and lessons set several things at once; each key still goes through its own action
     'preset/apply': (p) => { const fx = new Set(); Object.keys(p.actions || {}).forEach((t) => { const r = run(t, p.actions[t]); (r || []).forEach((e) => fx.add(e)); }); return [...fx]; },
   };

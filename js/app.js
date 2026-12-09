@@ -21,6 +21,8 @@
     const host = $('#missionbar'); if (!host) return;
     const m = FF.missions.active && FF.missions.byId(FF.missions.active);
     host.replaceChildren();
+    const sm = FF.match && FF.match.bar(); // a running Shot Match takes the bar
+    if (sm) { host.hidden = false; host.append(sm); return; }
     if (!m) { host.hidden = true; return; }
     host.hidden = false;
     host.append(h('div', { class: 'row' }, h('span', { class: 'tag acc' }, 'Mission'), h('b', null, m.title), h('span', { class: 'small' }, m.brief)), h('div', { class: 'row' }, h('details', null, h('summary', { class: 'small' }, 'Hint'), h('div', { class: 'small' }, m.hint)), h('button', { class: 'btn sm', type: 'button', onclick: () => FF.missions.quit() }, 'End mission')));
@@ -31,7 +33,7 @@
   function parse() {
     const k = (location.hash || '#home').slice(1);
     if (k.startsWith('lesson-')) return { v: 'lesson', id: k.slice(7) };
-    return { v: ['home', 'camera', 'simulator', 'academy', 'missions', 'gear', 'portfolio', 'glossary'].includes(k) ? k : 'home' };
+    return { v: ['home', 'camera', 'simulator', 'academy', 'missions', 'match', 'gear', 'portfolio', 'glossary'].includes(k) ? k : 'home' };
   }
   function ensureSim() {
     const host = $('#view-simulator');
@@ -41,7 +43,7 @@
     FF.sim.build($('#simroot', host));
     simBuilt = true; FF.sim.built = true;
     const first = U.store.get('visited', false);
-    FF.cam.setScene(FF.missions.active ? FF.missions.byId(FF.missions.active).scene : 'fan');
+    if (!(FF.match && FF.match.active)) FF.cam.setScene(FF.missions.active ? FF.missions.byId(FF.missions.active).scene : 'fan'); // a Shot Match already set its scene
     FF.sim.setKnob && FF.sim.setKnob(); FF.sim.refreshControls();
     app.renderMissionBar();
     const thumbs = (list, t0) => list.forEach((sc, i) => setTimeout(() => {
@@ -49,7 +51,7 @@
     }, t0 + i * 350));
     thumbs(FF.SCENES.filter((x) => !x.three), 400);
     FF.Render3D.onAsset = (id) => { try { const img = $('button[data-id="' + id + '"] img', FF.sim.wall); FF.sim.dropThumb(id); if (img) img.src = FF.sim.makeThumb(id); FF.sim.hudDirty = true; } catch (e) { /* thumbnail refresh is optional */ } };
-    FF.loadThree().then(() => { thumbs(FF.SCENES.filter((x) => x.three), 3200); if (FF.cam.state.scene === 'fan' && !FF.missions.active && !FF.cam.shots.length) { (FF.sim.pickScene || FF.cam.setScene)('still3d'); FF.sim.refreshControls(); } }).catch(() => {});
+    FF.loadThree().then(() => { thumbs(FF.SCENES.filter((x) => x.three), 3200); if (FF.cam.state.scene === 'fan' && !FF.missions.active && !(FF.match && FF.match.active) && !FF.cam.shots.length) { (FF.sim.pickScene || FF.cam.setScene)('still3d'); FF.sim.refreshControls(); } }).catch(() => {});
     if (!first) { U.store.set('visited', true); setTimeout(() => U.toast('Tip: click the picture to place the focus point, press Space or the shutter button to shoot.'), 900); }
     return true;
   }
@@ -69,11 +71,12 @@
       else if (r.v === 'academy') FF.lessons.renderAcademy(el);
       else if (r.v === 'lesson') FF.lessons.renderLesson(el, r.id);
       else if (r.v === 'missions') FF.missions.renderPage(el);
+      else if (r.v === 'match') FF.match.renderPage(el);
       else if (r.v === 'gear') FF.pages.gear(el);
       else if (r.v === 'portfolio') FF.pages.portfolio(el);
       else if (r.v === 'glossary') FF.pages.glossary(el);
     } catch (e) { console.error(e); el.replaceChildren(h('div', { class: 'callout warn' }, 'Something went wrong drawing this page: ' + e.message)); }
-    document.title = r.v === 'home' ? 'FirstFrame: Learn Photography Free on a 3D Canon EOS R100' : 'FirstFrame · ' +(r.v === 'lesson' ? (FF.lessons.byId(r.id) || { title: 'Lesson' }).title : r.v[0].toUpperCase() + r.v.slice(1));
+    document.title = r.v === 'home' ? 'FirstFrame: Learn Photography Free on a 3D Canon EOS R100' : 'FirstFrame · ' +(r.v === 'lesson' ? (FF.lessons.byId(r.id) || { title: 'Lesson' }).title : r.v === 'match' ? 'Shot Match' : r.v[0].toUpperCase() + r.v.slice(1));
     if (r.v !== 'simulator') { if (FF.scroll) FF.scroll.to(0, { immediate: true }); else window.scrollTo(0, 0); }
   }
   window.addEventListener('hashchange', route);

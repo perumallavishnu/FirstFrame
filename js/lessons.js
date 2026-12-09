@@ -55,25 +55,57 @@
     return wrap;
   }
 
+  /* ----- course structure: five modules over the fifteen lessons ----- */
+  const MODULES = [
+    { name: 'Foundations', from: 0, to: 2 },
+    { name: 'Exposure', from: 2, to: 7 },
+    { name: 'Taking control', from: 7, to: 10 },
+    { name: 'Colour and lenses', from: 10, to: 12 },
+    { name: 'Making pictures', from: 12, to: 15 }
+  ];
+  const doneOf = () => FF.progress.data.lessons;
+  function outline(currentId) {
+    const done = doneOf(), n = L.list.filter((l) => done[l.id]).length;
+    return h('nav', { class: 'course-outline', 'aria-label': 'Course outline' },
+      h('div', { class: 'co-progress' }, h('span', null, n + ' of ' + L.list.length + ' lessons done'), h('progress', { max: L.list.length, value: n, 'aria-label': 'Lessons completed' })),
+      MODULES.map((m, mi) => h('div', { class: 'co-module' },
+        h('p', { class: 'co-module-name' }, (mi + 1) + '. ' + m.name),
+        h('ol', { start: m.from + 1 }, L.list.slice(m.from, m.to).map((l) => h('li', { class: (done[l.id] ? 'done' : '') + (l.id === currentId ? ' current' : '') },
+          h('a', { href: '#lesson-' + l.id, 'aria-current': l.id === currentId ? 'page' : null }, l.title)))))));
+  }
+
   L.renderAcademy = function (root) {
-    const pr = FF.progress.data; const n = L.list.filter((l) => pr.lessons[l.id]).length;
+    const done = doneOf(), nextL = L.list.find((l) => !done[l.id]);
     root.replaceChildren(
-      h('div', { class: 'page-head' }, h('h1', null, 'Academy'), h('p', { class: 'lead' }, 'Fifteen short lessons that take you from “what do these buttons do?” to shooting confidently in manual. Every lesson has a live experiment that uses the same optics as the simulator, and a quick quiz.'), h('div', { class: 'tag' }, n + ' of ' + L.list.length + ' complete'), h('progress', { max: L.list.length, value: n, 'aria-label': 'Lessons completed' })),
-      h('div', { class: 'cards' }, L.list.map((l, i) => h('a', { class: 'card lesson-card' + (pr.lessons[l.id] ? ' done' : ''), href: '#lesson-' + l.id },
-        h('div', { class: 'row', style: { justifyContent: 'space-between' } }, h('span', { class: 'tag' }, 'Lesson ' + (i + 1)), pr.lessons[l.id] ? h('span', { class: 'tag ok' }, '✓ Done') : h('span', { class: 'small muted' }, l.min + ' min')),
-        h('h3', null, l.title), h('p', { class: 'small' }, l.sum)))));
+      h('div', { class: 'page-head' }, h('h1', null, 'Academy'), h('p', { class: 'lead' }, 'Fifteen short lessons that take you from “what do these buttons do?” to shooting confidently in manual. Every lesson has a live experiment that uses the same optics as the simulator, and a quick quiz.')),
+      h('div', { class: 'course' },
+        outline(null),
+        h('div', { class: 'course-main' },
+          nextL ? h('a', { class: 'continue', href: '#lesson-' + nextL.id },
+            h('span', { class: 'continue-k' }, Object.keys(done).length ? 'Continue with lesson ' + (L.list.indexOf(nextL) + 1) : 'Start with lesson 1'),
+            h('span', { class: 'continue-t' }, nextL.title), h('span', { class: 'continue-s' }, nextL.sum + ' About ' + nextL.min + ' minutes.'))
+            : h('div', { class: 'continue' }, h('span', { class: 'continue-t' }, 'You have finished every lesson.'), h('a', { href: '#match' }, 'Test yourself in Shot Match')),
+          MODULES.map((m, mi) => h('section', { class: 'module' },
+            h('h2', null, h('span', { class: 'module-n mono' }, String(mi + 1).padStart(2, '0')), m.name),
+            h('ol', { class: 'lesson-rows', start: m.from + 1 }, L.list.slice(m.from, m.to).map((l) => h('li', { class: done[l.id] ? 'done' : '' },
+              h('a', { href: '#lesson-' + l.id }, h('span', { class: 'lr-title' }, l.title), h('span', { class: 'lr-sum' }, l.sum)),
+              h('span', { class: 'lr-meta' }, done[l.id] ? 'Done' : l.min + ' min')))))))));
   };
 
   L.renderLesson = function (root, id) {
     const l = L.byId(id), i = L.list.indexOf(l);
     if (!l) { root.replaceChildren(h('div', { class: 'page-head' }, h('h1', null, 'Lesson not found'), h('a', { class: 'btn', href: '#academy' }, 'Back to the Academy'))); return; }
     const prev = L.list[i - 1], next = L.list[i + 1];
+    const mod = MODULES.find((m) => i >= m.from && i < m.to);
     root.replaceChildren(
-      h('a', { class: 'small', href: '#academy' }, '← All lessons'),
-      h('article', { class: 'lesson' },
-        h('div', { class: 'page-head' }, h('span', { class: 'tag' }, 'Lesson ' + (i + 1) + ' of ' + L.list.length + ' · ' + l.min + ' min'), h('h1', null, l.title), h('p', { class: 'lead' }, l.sum)),
-        l.body.map(item), quizBlock(l),
-        h('nav', { class: 'row lesson-nav', 'aria-label': 'Lesson navigation' }, prev ? h('a', { class: 'btn', href: '#lesson-' + prev.id }, '← ' + prev.title) : h('span'), next ? h('a', { class: 'btn primary', href: '#lesson-' + next.id }, next.title + ' →') : h('a', { class: 'btn primary', href: '#missions' }, 'On to the missions →'))));
+      h('div', { class: 'course course-lesson' },
+        outline(l.id),
+        h('article', { class: 'lesson' },
+          h('div', { class: 'page-head' }, h('p', { class: 'lesson-k' }, h('a', { href: '#academy' }, 'Academy'), ' / ' + mod.name + ' / lesson ' + (i + 1) + ' of ' + L.list.length + ', ' + l.min + ' min'), h('h1', null, l.title), h('p', { class: 'lead' }, l.sum)),
+          l.body.map(item), quizBlock(l),
+          h('nav', { class: 'lesson-nav', 'aria-label': 'Lesson navigation' },
+            prev ? h('a', { class: 'ln-prev', href: '#lesson-' + prev.id }, h('span', null, 'Previous'), h('b', null, prev.title)) : h('span'),
+            next ? h('a', { class: 'ln-next', href: '#lesson-' + next.id }, h('span', null, 'Next'), h('b', null, next.title)) : h('a', { class: 'ln-next', href: '#match' }, h('span', null, 'Finished the course'), h('b', null, 'Test yourself in Shot Match'))))));
   };
 
   /* ================= curriculum, part 1 ================= */

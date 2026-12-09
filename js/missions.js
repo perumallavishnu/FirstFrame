@@ -89,6 +89,7 @@
 
   M.start = function (id) {
     const m = M.byId(id), C = FF.cam, s = C.state, st = m.setup || {};
+    if (FF.match && FF.match.active) FF.match.active = null; // one exercise at a time
     M.active = id; U.store.set('activeMission', id);
     FF.act.dispatch('mission/setup', { scene: m.scene, setup: st }, 'mission');
     location.hash = 'simulator';

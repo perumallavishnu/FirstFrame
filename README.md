@@ -14,6 +14,8 @@ It runs in your web browser. You don't need a camera, an account or any download
 ![FirstFrame home page](docs/images/home.jpg)
 
 ## What's new
+- Shot Match, a new exam. The simulator takes a photo with hidden settings, and you recreate it with aperture, shutter speed and ISO. Level 1 changes one setting, level 2 two, level 3 all three. You get a score out of 100 split into brightness, background blur, motion and grain, a sentence for each saying what to change, and the target's settings after every attempt.
+- A calmer, more readable design for learning: a serif for headings, a clear sans for text, neutral greys, and the Academy laid out as a course with modules, progress and a "continue" button.
 - The whole site has a darker, film-set look: black backgrounds, warm white text and one amber colour for anything you can click. There is still a light theme behind the toggle in the top corner.
 - The lenses now sit in a rail beside the 3D camera. Scroll over the rail to roll through them; the lens in the middle grows and lights up. Drag it onto the camera to fit it. On a phone the rail becomes a strip you swipe under the camera.
 - Scrolling is smoother and faster.
@@ -92,6 +94,9 @@ Each lesson has an interactive lab that changes one thing at a time, so you see 
 *Freeze the fan · Creamy background · Silky waterfall · Pan with the car · Candlelight, no flash · Rescue the silhouette · Light trails · Sharp from front to back · Pan with the cyclist*
 
 Each mission drops you into a scene with a goal. Your photo is scored on blur, exposure, noise and focus for up to three stars, with hints if you get stuck.
+
+### Shot Match: recreate a photo
+You see a target photo taken in the simulator with hidden settings. You get the same scene and lens, and you set aperture, shutter speed and ISO until your photo matches. Six scenes, three levels each: silk water, frozen fan blades, soft café lights, a stopped car, candlelight and night traffic trails. The score explains each difference in stops, for example "your shutter stayed open 2 stops longer, so moving parts blur more".
 
 ### Lenses & Gear: what the camera can and can't do
 ![Camera specifications](docs/images/lenses.jpg)
