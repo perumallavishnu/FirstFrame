@@ -31,6 +31,15 @@ def wrap_text(text_mesh, name, body, size, R, t0, ang0_deg, depth=0.04):
     return me
 
 
+def densify(profile, step):
+    """split long profile segments so the diamond knurl has rows along the axis"""
+    out = [profile[0]]
+    for (r0, z0), (r1, z1) in zip(profile, profile[1:]):
+        n = max(1, int(math.ceil(math.hypot(r1 - r0, z1 - z0) / step)))
+        out += [(r0 + (r1 - r0) * k / n, z0 + (z1 - z0) * k / n) for k in range(1, n + 1)]
+    return out
+
+
 def ring_text(text_mesh, name, body, size, R, z_at, ang0_deg=90.0, depth=0.0):
     """flat text bent into an arc on the lens's front ring (a plane facing +Z), centred at ang0 (90 = top), reading
     left to right for someone facing the lens. z_at(r) gives the ring surface height at radius r (mm), so the text
@@ -125,7 +134,7 @@ def build(COL, M, mat, lathe, rbox, text_mesh, new_obj, set_mat, motion, anchor_
     zr["ff_axis"] = [0.0, 0.0, 1.0]
 
     # control (focus) ring: fine diamond knurl
-    cr = child("LENS_ControlRing", lathe("LENS_ControlRing", [(30.2, 32.2), (31.0, 32.4), (31.0, 38.4), (30.2, 38.6)], 128, star=(120, 0.15), uv_rep=24), "knurl")
+    cr = child("LENS_ControlRing", lathe("LENS_ControlRing", densify([(30.2, 32.2), (31.0, 32.4), (31.0, 38.4), (30.2, 38.6)], 0.45), 240, uv_rep=24, diamond=(80, 1.5, 0.22)), "knurl")
     motion(cr, "rotate", rng=[-TAU, TAU]); cr["ff_axis"] = [0.0, 0.0, 1.0]
 
     # inner barrel: slides forward ~34 mm when the lens is unparked

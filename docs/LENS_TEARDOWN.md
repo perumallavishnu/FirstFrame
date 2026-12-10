@@ -19,7 +19,7 @@ Date: 2026-12-10.
 | 5 | Front element | Dark glass with a green or teal cast from multi-coating, and window reflections | `LENS_FrontElement`: see-through physical material with a clear top coat and thin-film iridescence |
 | 6 | Element and spacer rings | Thin concentric circles stepping down into the barrel, each with a bright inner edge | `LENS_InnerRim0..6`, satin dark metal |
 | 7 | Inner elements | Amber or green reflections deeper in | `LENS_InnerGlass` and `LENS_Elements`, faint see-through glass |
-| 8 | Iris | Brushed blades forming a 7- or 9-sided opening, which shrinks and turns as you stop down | Built live per lens. The opening scales with 1/N; the blade count comes from Canon's specs |
+| 8 | Iris | Dark, near-black blades forming a 7- or 9-sided opening, which shrinks and turns as you stop down | Built live per lens as a charcoal annulus (`#26272b`) with a darker seam on each blade edge and a black backing ring. The opening scales with 1/N; the blade count comes from Canon's specs |
 
 ## Barrel (rear to front)
 
@@ -29,7 +29,7 @@ Date: 2026-12-10.
 | Mount index | Red dot | `LENS_MountIndex` |
 | Fixed barrel | Smooth matte polymer, with "Canon" and the focal length printed | `LENS_Barrel`, `LENS_Print*` |
 | Zoom ring | Raised rubber ribs, with a focal-length scale band | `LENS_ZoomRing`, 96 raised ribs (all zoom lenses) |
-| Control or focus ring | Fine diamond knurl | `LENS_ControlRing`, 120 teeth (all lenses) |
+| Control or focus ring | Fine diamond knurl: small pyramids in a crosshatch, the grip Canon uses on RF control rings | `LENS_ControlRing`, a real diamond pattern cut into the mesh: 80 cells around, 1.5 mm pitch, 0.22 mm deep (all lenses) |
 | Inner barrel | Slides forward when zooming or unparking | `LENS_InnerBarrel` |
 
 ## Iris blade counts (Canon specifications)
@@ -62,6 +62,11 @@ Date: 2026-12-10.
 - **f/16:** only a small dark hole is left.
 - The iris opening radius in the scene measured 11.6 mm at f/1.8 and 1.3 mm at f/16, scaling with 1/N.
 - The blades are clamped to the iris housing, so none of them pass through the barrel.
+
+## Grips by lens type
+- **Zoom lenses** (RF-S 18-45 kit, RF-S 10-18, RF-S 18-150, RF-S 55-210, RF 100-400): a wide rubber zoom ring with raised ribs, plus the knurled control ring.
+- **Primes** (RF 16, RF 28, RF 35 Macro, RF 50, RF 85 Macro): no zoom ring; the knurled control or focus ring is the only grip.
+- The knurl is geometry, not a texture, so it catches light as the lens turns.
 
 ## Still approximate
 - The RF 85 and RF 100-400 have no Canon product photos, so their outlines come from published dimensions.

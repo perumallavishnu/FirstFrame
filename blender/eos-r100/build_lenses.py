@@ -7,7 +7,7 @@ renders; the app shows one lens at a time) with objects named <Kind>__<id>:
 Lens local frame: +Z forward along the optical axis, +Y = top (mount index), profile units mm.
 """
 import bpy, bmesh, json, math, os
-from build_lens import ring_text, front_depth, bezel_lips
+from build_lens import ring_text, front_depth, bezel_lips, densify
 from mathutils import Vector, Matrix
 
 mm = 0.001
@@ -102,7 +102,7 @@ def build(COL, M, lathe, text_mesh, new_obj, set_mat, motion, wrap_text, here):
                 else: parts["focus"] = parts["focus"] or (z, (t0 + t1) / 2, max(p[0] for p in pts))
                 continue
             if kind == "focus":
-                c = obj(S("LENS_ControlRing"), lathe(S("LENS_ControlRing"), pts, 240, star=(120, 0.16), uv_rep=26), "knurl")  # fine knurl teeth
+                c = obj(S("LENS_ControlRing"), lathe(S("LENS_ControlRing"), densify(pts, 0.45), 240, uv_rep=26, diamond=(80, 1.5, 0.22)), "knurl")  # Canon pyramid knurl
                 motion(c, "rotate", rng=[-math.tau, math.tau]); c["ff_axis"] = [0.0, 0.0, 1.0]
                 parts["focus"] = (c, (t0 + t1) / 2, max(p[0] for p in pts)); continue
             if kind == "inner":

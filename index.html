@@ -81,8 +81,8 @@
 <link rel="stylesheet" href="css/explore.css?v=6">
 <link rel="stylesheet" href="css/landing.css">
 <link rel="stylesheet" href="css/cine.css">
-<link rel="stylesheet" href="css/theme.css?v=5">
-<link rel="stylesheet" href="css/system.css?v=4">
+<link rel="stylesheet" href="css/theme.css?v=6">
+<link rel="stylesheet" href="css/system.css?v=7">
 </head>
 <body>
 <header class="top">
@@ -115,46 +115,43 @@
       <p>FirstFrame is a free website for learning how a camera works before you buy one. Practise on a 3D Canon EOS R100, take simulated photos and find out why each one came out the way it did.</p>
     </div>
     <article class="seo-about" aria-labelledby="about-h">
-      <h2 id="about-h">About FirstFrame</h2>
-      <div class="seo-grid">
-        <section>
-          <h3>What is FirstFrame?</h3>
-          <p>FirstFrame teaches camera basics with a working model of the Canon EOS R100, a popular first mirrorless camera. The 3D model is built from Canon's product photos and published measurements, so its buttons, doors and ports sit where they do on the real camera. You can press the controls, open the battery door, change lenses and shoot practice photos in a simulator that explains why a picture turned out bright, dark, sharp or blurred.</p>
-        </section>
+      <div class="ab-intro">
+        <p class="ab-k">About FirstFrame</p>
+        <h2 id="about-h">Learn the camera before you own one.</h2>
+        <p class="ab-lead">FirstFrame is a free school for first-time photographers, built around a working 3D Canon EOS R100. Press its buttons, open its doors, change its lenses and take practice photos in a simulator that explains every result.</p>
+        <dl class="ab-facts">
+          <div><dt>57</dt><dd>parts named the way Canon names them</dd></div>
+          <div><dt>15</dt><dd>short lessons, each with a live experiment</dd></div>
+          <div><dt>10</dt><dd>real lenses to fit and shoot through</dd></div>
+          <div><dt>0</dt><dd>accounts, downloads or trackers</dd></div>
+        </dl>
+      </div>
+      <div class="ab-qa">
         <section>
           <h3>What can I learn here?</h3>
-          <ul>
-            <li>How aperture, shutter speed and ISO work together to set exposure</li>
-            <li>What the P, Tv, Av and M modes do, and when to leave Auto</li>
-            <li>Focus, depth of field and a blurred background</li>
-            <li>Metering and how to read a histogram</li>
-            <li>White balance, picture styles, and RAW versus JPEG</li>
-            <li>Focal length, crop factor and which lens suits which subject</li>
-            <li>Every button, dial and port on the camera, by Canon's own names</li>
-            <li>How the battery and SD card go in, and how an external flash mounts</li>
-          </ul>
+          <p>How aperture, shutter speed and ISO set the exposure; what the P, Tv, Av and M modes do; focus, depth of field, metering and white balance; RAW versus JPEG; and which lens suits which subject. The 3D camera adds every button, dial and port by its Canon name, and how the battery, card and flash go in.</p>
         </section>
         <section>
           <h3>Who is it for?</h3>
-          <p>It is for anyone thinking about buying a first camera who wants to understand it before spending money. It also helps people who own a camera but find the buttons and menus confusing, and teachers who want a free practice tool that students can open without an account.</p>
+          <p>Anyone weighing up a first camera who wants to understand it before spending money. It also helps owners who find their buttons and menus confusing, and teachers who need a free practice tool students can open without an account.</p>
         </section>
         <section>
           <h3>Do I need a camera or an account?</h3>
-          <p>No. Everything runs in a web browser on a computer, tablet or phone, with nothing to install and no sign-up. Your lesson progress and practice photos stay in your own browser.</p>
+          <p>No. It runs in the browser on a computer, tablet or phone. Your progress and practice photos stay in your own browser.</p>
         </section>
         <section>
-          <h3>How should a beginner start?</h3>
-          <ol>
+          <h3>Where should a beginner start?</h3>
+          <ol class="ab-steps">
             <li><a href="#camera">Take the guided tour of the 3D camera</a> to learn what each control is called.</li>
             <li><a href="#academy">Read the first three lessons</a> on light and the exposure triangle.</li>
-            <li><a href="#simulator">Open the simulator in Av mode</a> and compare a portrait at f/4.5 and f/11.</li>
-            <li><a href="#missions">Try the missions</a> for a frozen fan, a soft background and candlelight.</li>
-            <li><a href="#gear">Compare the ten lenses</a> to see whether the kit lens is enough for you.</li>
+            <li><a href="#simulator">Shoot a portrait in Av mode</a> at f/4.5, then at f/11, and compare.</li>
+            <li><a href="#match">Try Shot Match</a> to recreate a photo from its settings.</li>
+            <li><a href="#gear">Compare the ten lenses</a> to see whether the kit lens is enough.</li>
           </ol>
         </section>
         <section>
           <h3>Is this made by Canon?</h3>
-          <p>No. FirstFrame is an independent learning project and is not affiliated with Canon Inc. Camera and lens names describe real equipment, and each part name and specification links to Canon's manual. The simulator follows real optics closely enough to learn from, but it is a practice tool and not a replacement for the camera itself.</p>
+          <p>No. FirstFrame is an independent learning project, not affiliated with Canon Inc. Part names and specifications link to Canon's manual. The simulator follows real optics closely enough to learn from, but it is a practice tool, not the camera itself.</p>
         </section>
       </div>
     </article>
@@ -199,13 +196,15 @@
 <script src="js/sim_ui.js?v=2"></script>
 <script src="js/sim_view.js?v=3"></script>
 <script src="js/menu.js?v=2"></script>
-<script src="js/camera/eos_r100_profile.js?v=8"></script>
+<script src="js/camera/eos_r100_profile.js?v=9"></script>
 <script src="js/cam3d_model.js?v=2"></script>
-<script src="js/cam3d_glb.js?v=20"></script>
+<script src="js/cam3d_glb.js?v=21"></script>
 <script src="js/cam3d.js?v=9"></script>
 <script src="js/types3d.js"></script>
 <script src="js/explore.js?v=6"></script>
-<script src="js/pages.js"></script>
+<script src="js/vendor/hairline-kernel.js"></script>
+<script src="js/kitbag.js?v=4"></script>
+<script src="js/pages.js?v=2"></script>
 <script src="js/landing.js?v=4"></script>
 <script src="js/app.js?v=4"></script>
 

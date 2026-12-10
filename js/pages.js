@@ -44,9 +44,31 @@
       h('p', null, h('a', { class: 'btn primary', href: '#camera' }, 'See them in 3D and attach them')),
       h('h3', { style: { marginTop: '20px' } }, 'Other lenses that fit'), h('ul', null, FF.LENS_MORE.map((r) => h('li', null, h('b', null, r[0] + '. '), r[1]))),
       h('h2', { style: { marginTop: '28px' } }, 'Your shopping list'),
-      h('section', { class: 'card' }, h('p', { class: 'small muted' }, 'Tick what you have. Buy the first four lines before anything else.'),
-        h('div', { class: 'checks' }, acc.map(([id, t, d]) => { const i = h('input', { type: 'checkbox', id: 'g-' + id, checked: have[id] || null, onchange: () => { have[id] = i.checked; U.store.set('gear', have); } }); return h('label', { for: 'g-' + id, class: 'check' }, i, h('span', null, h('b', null, t), h('br'), h('span', { class: 'small muted' }, d))); }))));
+      kitSection(acc, have));
   };
+
+  /* the shopping list: tap a piece of kit and it drops into the bag (js/kitbag.js); the list below mirrors it */
+  function kitSection(acc, have) {
+    const readEl = h('p', { class: 'kit-read mono', 'aria-live': 'polite' }, 'rest');
+    const stage = h('div', { class: 'kit-stage', 'data-hairline': 'kitbag', role: 'img', 'aria-label': 'An open camera bag with the kit around it. Tap a piece to drop it into the bag, or tap its dashed spot to take it out.' });
+    const boxes = {};
+    const save = () => U.store.set('gear', have);
+    let fig = null;
+    const list = h('div', { class: 'checks kit-list' }, acc.map(([id, t, d]) => {
+      const i = h('input', { type: 'checkbox', id: 'g-' + id, checked: have[id] || null, onchange: () => { have[id] = i.checked; save(); if (fig) fig.set(have); } });
+      boxes[id] = i; return h('label', { for: 'g-' + id, class: 'check' }, i, h('span', null, h('b', null, t), h('br'), h('span', { class: 'small muted' }, d)));
+    }));
+    const theme = () => stage.setAttribute('data-hairline-theme', document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+    theme(); new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    requestAnimationFrame(() => {
+      if (!window.HL || !FF.kitbag) { stage.hidden = true; return; } // the list alone still works
+      fig = FF.kitbag.mount(stage, { have, read: { set textContent(v) { readEl.textContent = v; }, get textContent() { return readEl.textContent; } },
+        onChange: (next) => { Object.assign(have, next); save(); acc.forEach(([id]) => { if (boxes[id]) boxes[id].checked = !!have[id]; }); } });
+    });
+    return h('section', { class: 'kit' },
+      h('div', { class: 'kit-figure' }, stage, readEl),
+      h('div', { class: 'kit-side' }, h('p', { class: 'muted' }, 'Tap a piece to drop it into the bag. Buy the first four before anything else. Tap a dashed spot to take a piece back out.'), list));
+  }
 
   pg.portfolio = function (root) {
     const pf = U.store.get('portfolio', []);

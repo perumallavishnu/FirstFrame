@@ -173,16 +173,31 @@ def finish(bm, name, sharp_deg=35):
     return me
 
 
-def lathe(name, profile, seg=64, star=None, uv_rep=1.0, sharp_deg=35):
-    """revolve [(r_mm, z_mm), ...] about local Z. star=(teeth, depth_mm) knurls the outer surface.
+def densify(profile, step):
+    """split long profile segments so a surface pattern along the axis has rows to live on"""
+    out = [profile[0]]
+    for (r0, z0), (r1, z1) in zip(profile, profile[1:]):
+        n = max(1, int(math.ceil(math.hypot(r1 - r0, z1 - z0) / step)))
+        out += [(r0 + (r1 - r0) * k / n, z0 + (z1 - z0) * k / n) for k in range(1, n + 1)]
+    return out
+
+
+def lathe(name, profile, seg=64, star=None, uv_rep=1.0, sharp_deg=35, diamond=None):
+    """revolve [(r_mm, z_mm), ...] about local Z. star=(teeth, depth_mm) cuts long ribs into the outer surface (zoom
+    rings). diamond=(cells_around, pitch_mm, depth_mm) cuts the pyramid knurl Canon uses on focus and control rings:
+    two sets of grooves, around and along, leaving a raised pyramid in each cell. Pass a densified profile with it.
     UVs: u = angle * uv_rep, v = profile length (mm/10)."""
     bm = bmesh.new(); uvl = bm.loops.layers.uv.new("UVMap")
     rings = []
+    tri_wave = lambda x: abs((x % 1.0) - 0.5) * 2.0   # 1 on a groove line, 0 at a cell centre
     for (r, z) in profile:
         ring = []
         for i in range(seg):
             a = TAU * i / seg; rr = r
-            if star and r > 0.01: rr = r - star[1] * (0.5 + 0.5 * math.cos(a * star[0]))  # knurl teeth
+            if star and r > 0.01: rr = r - star[1] * (0.5 + 0.5 * math.cos(a * star[0]))  # ribs
+            if diamond and r > 0.01:
+                su = tri_wave(a / TAU * diamond[0]); sv = tri_wave(z / diamond[1])
+                rr = r - diamond[2] * max(su, sv)  # pyramids: highest at each cell centre
             ring.append(bm.verts.new((rr * math.cos(a) * mm, rr * math.sin(a) * mm, z * mm)) if rr > 1e-6 else None)
         rings.append(ring)
     vs = [0.0]

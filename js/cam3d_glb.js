@@ -181,21 +181,26 @@
 
   // GLB object-name prefix -> camera-profile part id, for the shelf lenses' suffixed objects
   const LENS_PART = [[/^LENS_ZoomRing/, 'zoom-ring'], [/^LENS_(ControlRing|FocusRing)/, 'focus-ring'], [/^LENS_FrontElement/, 'front-element'], [/^LENS_Aperture/, 'aperture-diaphragm'], [/^LENS_Elements/, 'lens-elements'], [/^LENS_/, 'lens']];
-  // iris geometry: n blades in a pinwheel. The opening is a regular n-gon of radius rIn; each blade starts on one side
-  // of it and sweeps outwards along that side's direction (as real blades do), with alternate blades shaded a little
-  // differently so the overlapping structure reads. A dark backing ring sits behind to close any gap at the rim.
+  // iris geometry: a clean ring between the n-sided opening (radius rIn) and the round housing (radius rOut).
+  // One sector per blade, alternately shaded, and a thin darker seam where each blade's edge runs on from a corner of
+  // the opening to the housing, the line you see between real blades. Nothing reaches past rOut.
   function irisGeometry(T3, rIn, rOut, n) {
-    const pos = [], col = [], V = [];
-    for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2; V.push([rIn * Math.cos(a), rIn * Math.sin(a)]); }
-    const L = rOut * 2.2;
+    const pos = [], col = [], M = 10, V = [];
+    for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2; V.push([rIn * Math.cos(a), rIn * Math.sin(a), a]); }
+    const tri = (p, q, r, s) => { pos.push(p[0], p[1], p[2] || 0, q[0], q[1], q[2] || 0, r[0], r[1], r[2] || 0); for (let i = 0; i < 3; i++) col.push(s, s, s); };
     for (let k = 0; k < n; k++) {
-      const a = V[k], b = V[(k + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
-      const nx = uy, ny = -ux; // outward normal of this side
-      const cl = (q) => { const r = Math.hypot(q[0], q[1]); return r > rOut ? [q[0] * rOut / r, q[1] * rOut / r] : q; }; // blades end at the iris housing
-      const c = cl([b[0] + ux * L, b[1] + uy * L]), e = cl([a[0] + nx * L * 0.9 + ux * L * 0.4, a[1] + ny * L * 0.9 + uy * L * 0.4]);
-      const z = 0.00002 * k; // tiny stagger so overlapping blades never z-fight
-      [[a, b, c], [a, c, e]].forEach((tri) => tri.forEach((p) => pos.push(p[0], p[1], z)));
-      const s = k % 2 ? 0.82 : 1.0; for (let i = 0; i < 6; i++) col.push(s, s, s);
+      const A = V[k], B = V[(k + 1) % n], a0 = A[2], a1 = a0 + Math.PI * 2 / n, s = k % 2 ? 0.78 : 1.0;
+      for (let i = 0; i < M; i++) {
+        const u0 = i / M, u1 = (i + 1) / M;
+        const i0 = [A[0] + (B[0] - A[0]) * u0, A[1] + (B[1] - A[1]) * u0], i1 = [A[0] + (B[0] - A[0]) * u1, A[1] + (B[1] - A[1]) * u1];
+        const o0 = [rOut * Math.cos(a0 + (a1 - a0) * u0), rOut * Math.sin(a0 + (a1 - a0) * u0)], o1 = [rOut * Math.cos(a0 + (a1 - a0) * u1), rOut * Math.sin(a0 + (a1 - a0) * u1)];
+        tri(i0, o0, o1, s); tri(i0, o1, i1, s);
+      }
+      // seam: from this corner along the previous side's direction until it meets the housing circle
+      const P = V[(k + n - 1) % n], dx = A[0] - P[0], dy = A[1] - P[1], d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+      const b = A[0] * ux + A[1] * uy, c = A[0] * A[0] + A[1] * A[1] - rOut * rOut, tt = -b + Math.sqrt(Math.max(0, b * b - c));
+      const w = rOut * 0.012, nx = -uy * w, ny = ux * w, E = [A[0] + ux * tt, A[1] + uy * tt], z = 0.00003;
+      tri([A[0] - nx, A[1] - ny, z], [E[0] - nx, E[1] - ny, z], [E[0] + nx, E[1] + ny, z], 0.35); tri([A[0] - nx, A[1] - ny, z], [E[0] + nx, E[1] + ny, z], [A[0] + nx, A[1] + ny, z], 0.35);
     }
     const g = new T3.BufferGeometry();
     g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T3.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
@@ -210,9 +215,9 @@
     grp.setOpening = (r) => { blades.geometry.dispose(); blades.geometry = irisGeometry(T3, r, rOut, n); };
     return grp;
   }
-  // iris blades: brushed steel, as seen looking into a stopped-down lens. Light reaches the iris only through the
-  // glass, so it gets a little light of its own (emissive) to read grey rather than black.
-  function irisBlades(T3) { return new T3.MeshStandardMaterial({ vertexColors: true, color: 0xa4a7ae, emissive: 0x4a4c52, roughness: 0.55, metalness: 0.3, envMapIntensity: 1.6, side: T3.DoubleSide, name: 'MAT_Iris_Blades' }); }
+  // iris blades: dark matte charcoal, the colour of real blades (black-coated steel). A faint sheen shows their shape
+  // without turning them grey.
+  function irisBlades(T3) { return new T3.MeshStandardMaterial({ vertexColors: true, color: 0x26272b, emissive: 0x060607, roughness: 0.6, metalness: 0.45, envMapIntensity: 0.9, side: T3.DoubleSide, name: 'MAT_Iris_Blades' }); }
   function buildShelfLens(T3, lensRoot, lid) {
     const wq = new T3.Quaternion(); lensRoot.updateWorldMatrix(true, false); lensRoot.getWorldQuaternion(wq);
     lensRoot.removeFromParent(); lensRoot.position.set(0, 0, 0); lensRoot.quaternion.copy(wq); lensRoot.scale.setScalar(1);
