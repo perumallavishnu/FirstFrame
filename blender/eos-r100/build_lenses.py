@@ -93,7 +93,7 @@ def build(COL, M, lathe, text_mesh, new_obj, set_mat, motion, wrap_text, here):
                 parts["lens"] = parts["lens"] or (o, (t0 + t1) / 2, max(p[0] for p in pts)); continue
             if kind == "zoom":
                 nm = S("LENS_FocusRing") if spec.get("zoom_is_focus") else S("LENS_ZoomRing")
-                z = obj(nm, lathe(nm, pts, 96, uv_rep=18), "ribs")
+                z = obj(nm, lathe(nm, pts, 192, star=(96, 0.3), uv_rep=18), "ribs")  # raised grip ribs, as on the kit lens
                 if not spec.get("zoom_is_focus"):
                     zoom = z; parts["zoom"] = (z, (t0 + t1) / 2, max(p[0] for p in pts))
                     marks = spec.get("scale", {}).get("marks", [])
@@ -102,7 +102,7 @@ def build(COL, M, lathe, text_mesh, new_obj, set_mat, motion, wrap_text, here):
                 else: parts["focus"] = parts["focus"] or (z, (t0 + t1) / 2, max(p[0] for p in pts))
                 continue
             if kind == "focus":
-                c = obj(S("LENS_ControlRing"), lathe(S("LENS_ControlRing"), pts, 96, uv_rep=26), "knurl")
+                c = obj(S("LENS_ControlRing"), lathe(S("LENS_ControlRing"), pts, 240, star=(120, 0.16), uv_rep=26), "knurl")  # fine knurl teeth
                 motion(c, "rotate", rng=[-math.tau, math.tau]); c["ff_axis"] = [0.0, 0.0, 1.0]
                 parts["focus"] = (c, (t0 + t1) / 2, max(p[0] for p in pts)); continue
             if kind == "inner":
@@ -135,7 +135,7 @@ def build(COL, M, lathe, text_mesh, new_obj, set_mat, motion, wrap_text, here):
         # internal (educational): aperture and element groups
         ta = tf * 0.45; ra = max(prof, key=lambda p: p[1])[1] * 0.62
         ap = obj(S("LENS_Aperture"), lathe(S("LENS_Aperture"), [(ra * 0.3, ta), (ra, ta), (ra, ta + 0.5), (ra * 0.3, ta + 0.5)], 7), "chip", coll="LENS_GLASS")
-        ap["ff_educational"] = True; ap["ff_blades"] = 9 if lid == "p85" else 7
+        ap["ff_educational"] = True; ap["ff_blades"] = 9 if lid in ("p35", "p85", "super") else 7  # Canon specs: 9 rounded blades on these, 7 on the rest
         els = bpy.data.meshes.new(S("LENS_Elements")); bm = bmesh.new()
         n = max(3, min(7, int(tf / 12) + 2))
         for k in range(n):

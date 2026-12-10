@@ -138,6 +138,7 @@
     };
     api.setZoom = (k) => { st.zoomK = k; const o = lensObjs[st.lens]; if (!o) return; o.userData.A.zoomK = k; o.userData.A.setZoom(k); o.userData.A.explode(cur.explode); const l = FF.lensById(st.lens); if (st.lensState === 'mounted' && C.state.lens === st.lens && l.fmax > l.fmin) FF.act.dispatch('focal/set', { f: Math.round(l.fmin + (l.fmax - l.fmin) * k) }, '3d'); touch(); };
     api.setAperture = (N) => { st.N = N; const o = lensObjs[st.lens]; if (o) o.userData.A.setAperture(N); touch(); };
+    api.lensObject = () => lensObjs[st.lens] || null; // the mounted lens (for checks and tests)
 
     /* ---- state changes ---- */
     function applyXray() { const o = st.xray; A.shellMats.forEach((m) => { m.transparent = o; m.opacity = o ? 0.16 : 1; m.depthWrite = !o; m.needsUpdate = true; }); if (typeof relight === 'function') relight(); touch(); }

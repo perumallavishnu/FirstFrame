@@ -59,12 +59,16 @@
     // see-through, so the barrel's inner rims and the element behind show and give the glass depth
     const coatedGlass = new T3.MeshPhysicalMaterial({ color: 0x07201c, metalness: 0, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.03, // green-teal cast of a multi-coated front
       iridescence: 1, iridescenceIOR: 1.7, iridescenceThicknessRange: [320, 560], specularIntensity: 0.7, envMapIntensity: 1.15,
-      transparent: true, opacity: 0.5, depthWrite: false, name: 'MAT_Glass_Coated_Live' });
+      transparent: true, opacity: 0.4, depthWrite: false, name: 'MAT_Glass_Coated_Live' });
     // baffle rims inside the barrel: satin dark metal that catches light in thin rings, as real lens interiors do
     const baffle = new T3.MeshStandardMaterial({ color: 0x14161a, metalness: 0.7, roughness: 0.32, envMapIntensity: 1.4, name: 'MAT_Lens_Baffle' });
     // an inner element seen through the front: thicker coating film, so it reflects amber and green rather than violet
     const innerGlass = new T3.MeshPhysicalMaterial({ color: 0x2a1606, emissive: 0x120800, metalness: 0, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02,
-      iridescence: 1, iridescenceIOR: 1.9, iridescenceThicknessRange: [520, 760], specularIntensity: 0.8, envMapIntensity: 1.5, name: 'MAT_Glass_Inner_Live' });
+      iridescence: 1, iridescenceIOR: 1.9, iridescenceThicknessRange: [520, 760], specularIntensity: 0.8, envMapIntensity: 1.5,
+      transparent: true, opacity: 0.22, depthWrite: false, name: 'MAT_Glass_Inner_Live' });
+    // the element groups behind it: clear glass that only shows its reflections, so the iris stays visible
+    const elementGlass = new T3.MeshPhysicalMaterial({ color: 0x0d1214, metalness: 0, roughness: 0.05, clearcoat: 1, iridescence: 0.6, iridescenceIOR: 1.5,
+      iridescenceThicknessRange: [400, 650], envMapIntensity: 1.0, transparent: true, opacity: 0.05, depthWrite: false, name: 'MAT_Glass_Elements_Live' }); // several stacked discs: keep each one faint
     const iris = new T3.MeshStandardMaterial({ color: 0x2a2c30, metalness: 0.85, roughness: 0.38, envMapIntensity: 1.2, name: 'MAT_Lens_Iris' });
     const lip = new T3.MeshPhysicalMaterial({ color: 0x0c0d0f, metalness: 0, roughness: 0.22, clearcoat: 0.8, clearcoatRoughness: 0.1, envMapIntensity: 1.6, name: 'MAT_Lens_Lip' });
     scene.traverse((o) => {
@@ -72,7 +76,8 @@
       if (/^LENS_FrontElement/.test(o.name)) { o.material = coatedGlass; o.renderOrder = 2; }
       else if (/^LENS_InnerRim/.test(o.name)) o.material = baffle;
       else if (/^LENS_InnerGlass/.test(o.name)) o.material = innerGlass;
-      else if (/^LENS_IrisVisible/.test(o.name)) o.material = iris;
+      else if (/^LENS_IrisVisible/.test(o.name)) o.visible = false; // the live iris (built per lens below) is the real one
+      else if (/^LENS_Elements/.test(o.name)) { o.material = elementGlass; o.renderOrder = 1; }
       else if (/^LENS_BezelLip/.test(o.name)) o.material = lip;
     });
     const byName = {}; scene.traverse((o) => { if (o.name) byName[o.name] = o; });
@@ -176,6 +181,38 @@
 
   // GLB object-name prefix -> camera-profile part id, for the shelf lenses' suffixed objects
   const LENS_PART = [[/^LENS_ZoomRing/, 'zoom-ring'], [/^LENS_(ControlRing|FocusRing)/, 'focus-ring'], [/^LENS_FrontElement/, 'front-element'], [/^LENS_Aperture/, 'aperture-diaphragm'], [/^LENS_Elements/, 'lens-elements'], [/^LENS_/, 'lens']];
+  // iris geometry: n blades in a pinwheel. The opening is a regular n-gon of radius rIn; each blade starts on one side
+  // of it and sweeps outwards along that side's direction (as real blades do), with alternate blades shaded a little
+  // differently so the overlapping structure reads. A dark backing ring sits behind to close any gap at the rim.
+  function irisGeometry(T3, rIn, rOut, n) {
+    const pos = [], col = [], V = [];
+    for (let k = 0; k < n; k++) { const a = (k / n) * Math.PI * 2; V.push([rIn * Math.cos(a), rIn * Math.sin(a)]); }
+    const L = rOut * 2.2;
+    for (let k = 0; k < n; k++) {
+      const a = V[k], b = V[(k + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+      const nx = uy, ny = -ux; // outward normal of this side
+      const cl = (q) => { const r = Math.hypot(q[0], q[1]); return r > rOut ? [q[0] * rOut / r, q[1] * rOut / r] : q; }; // blades end at the iris housing
+      const c = cl([b[0] + ux * L, b[1] + uy * L]), e = cl([a[0] + nx * L * 0.9 + ux * L * 0.4, a[1] + ny * L * 0.9 + uy * L * 0.4]);
+      const z = 0.00002 * k; // tiny stagger so overlapping blades never z-fight
+      [[a, b, c], [a, c, e]].forEach((tri) => tri.forEach((p) => pos.push(p[0], p[1], z)));
+      const s = k % 2 ? 0.82 : 1.0; for (let i = 0; i < 6; i++) col.push(s, s, s);
+    }
+    const g = new T3.BufferGeometry();
+    g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T3.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+    return g;
+  }
+  function irisMesh(T3, rIn, rOut, n, mat) {
+    const grp = new T3.Group();
+    const blades = new T3.Mesh(irisGeometry(T3, rIn, rOut, n), mat); blades.userData.blades = true;
+    const back = new T3.Mesh(new T3.RingGeometry(rOut * 0.5, rOut, 48, 1), new T3.MeshBasicMaterial({ color: 0x050506, side: T3.DoubleSide }));
+    back.position.z = -0.0003; grp.add(back, blades);
+    [grp, back, blades].forEach((o) => { o.userData.part = 'aperture-diaphragm'; o.userData.lensPart = true; });
+    grp.setOpening = (r) => { blades.geometry.dispose(); blades.geometry = irisGeometry(T3, r, rOut, n); };
+    return grp;
+  }
+  // iris blades: brushed steel, as seen looking into a stopped-down lens. Light reaches the iris only through the
+  // glass, so it gets a little light of its own (emissive) to read grey rather than black.
+  function irisBlades(T3) { return new T3.MeshStandardMaterial({ vertexColors: true, color: 0xa4a7ae, emissive: 0x4a4c52, roughness: 0.55, metalness: 0.3, envMapIntensity: 1.6, side: T3.DoubleSide, name: 'MAT_Iris_Blades' }); }
   function buildShelfLens(T3, lensRoot, lid) {
     const wq = new T3.Quaternion(); lensRoot.updateWorldMatrix(true, false); lensRoot.getWorldQuaternion(wq);
     lensRoot.removeFromParent(); lensRoot.position.set(0, 0, 0); lensRoot.quaternion.copy(wq); lensRoot.scale.setScalar(1);
@@ -190,7 +227,7 @@
     let iris = null, irisMax = 0.01, irisOuter = 0.02;
     if (ap) {
       ap.geometry.computeBoundingBox(); const bb = ap.geometry.boundingBox; irisOuter = Math.max(bb.max.x, bb.max.z) * 0.98; irisMax = irisOuter * 0.55;
-      iris = new T3.Mesh(new T3.RingGeometry(irisMax, irisOuter, ap.userData.ff_blades || 7, 1), new T3.MeshStandardMaterial({ color: 0x0c0c0d, roughness: 0.5, metalness: 0.5, side: T3.DoubleSide }));
+      iris = irisMesh(T3, irisMax, irisOuter, ap.userData.ff_blades || 7, irisBlades(T3));
       iris.rotation.x = -Math.PI / 2; iris.position.copy(ap.position); iris.position.y = (bb.min.y + bb.max.y) / 2 + ap.position.y; iris.userData.part = 'aperture-diaphragm';
       ap.parent.add(iris); ap.visible = false;
     }
@@ -200,7 +237,7 @@
       setZoom(k) { A.zoomK = k; if (zr) { q.setFromAxisAngle(Y, zrange * k); zr.quaternion.copy(q).multiply(zq0); } if (ib) ib.position.copy(ib0).addScaledVector(Y, ext * k); },
       setAperture(N) {
         if (!iris) return; const maxN = l ? l.maxAp[0] : 4, rad = Math.max(irisOuter * 0.04, irisMax * Math.min(1, maxN / N));
-        iris.geometry.dispose(); iris.geometry = new T3.RingGeometry(rad, irisOuter, ap.userData.ff_blades || 7, 1); iris.rotation.z = N * 0.2;
+        iris.setOpening(rad); iris.rotation.z = N * 0.2; // the blades turn as they close
       },
       explode(k) { if (ib) ib.position.copy(ib0).addScaledVector(Y, ext * A.zoomK + k * 0.03); if (el) el.position.copy(el0).addScaledVector(Y, k * 0.02); },
     };
@@ -218,8 +255,8 @@
     const zq0 = zr.quaternion.clone(), ib0 = ib.position.clone(), Y = new T3.Vector3(0, 1, 0), q = new T3.Quaternion();
     // aperture: replace the static annulus with a 7-blade opening that tracks the f-number
     const irisMax = 0.0118, irisOuter = 0.0235;
-    const irisMat = new T3.MeshStandardMaterial({ color: 0x0c0c0d, roughness: 0.5, metalness: 0.5, side: T3.DoubleSide });
-    const iris = new T3.Mesh(new T3.RingGeometry(irisMax, irisOuter, 7, 1), irisMat); iris.rotation.x = -Math.PI / 2; iris.position.y = 0.0222;
+    const irisMat = irisBlades(T3);
+    const iris = irisMesh(T3, irisMax, irisOuter, 7, irisMat); iris.rotation.x = -Math.PI / 2; iris.position.y = 0.0222;
     iris.userData.part = 'aperture-diaphragm'; ap.parent.add(iris); ap.visible = false;
     const el0 = el.position.clone();
     const l = FF.lensById && FF.lensById('kit');
@@ -231,7 +268,7 @@
       },
       setAperture(N) {
         const maxN = l ? l.maxAp[0] : 4.5, rad = Math.max(0.0008, irisMax * Math.min(1, maxN / N));
-        iris.geometry.dispose(); iris.geometry = new T3.RingGeometry(rad, irisOuter, 7, 1); iris.rotation.z = N * 0.2;
+        iris.setOpening(rad); iris.rotation.z = N * 0.2;
       },
       explode(k) { ib.position.copy(ib0).addScaledVector(Y, 0.030 - 0.008 * A.zoomK + k * 0.03); el.position.copy(el0).addScaledVector(Y, k * 0.02); },
     };
