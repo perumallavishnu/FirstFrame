@@ -45,13 +45,32 @@ def ring_text(text_mesh, name, body, size, R, z_at, ang0_deg=90.0, depth=0.0):
 
 
 def front_depth(lathe, child_fn, r_glass, z_glass, depth_avail):
-    """what you see looking into a real lens: a polished retaining ring round the front glass, then matte black
-    baffle rims stepping inwards behind it (they give the glass its depth instead of a flat dark disc)"""
+    """what you see looking into a real lens (Canon front-view photos): a polished retaining ring round the front
+    glass; a run of thin concentric element and spacer rings stepping inwards and deeper, each with a lip that
+    catches the light; an inner element with its own coating; and the iris (an 8-sided opening) at the back.
+    Together they replace the flat dark disc with real depth. The viewer gives these meshes their materials."""
     child_fn("LENS_RetainRing", lathe("LENS_RetainRing", [(r_glass - 0.2, z_glass - 0.1), (r_glass + 0.5, z_glass - 0.1), (r_glass + 0.5, z_glass + 0.15), (r_glass - 0.2, z_glass + 0.05)], 96), "alu")
-    steps = [(0.86, 0.38), (0.70, 0.66)] if depth_avail > 8 else [(0.82, 0.5)]
-    for k, (kr, kz) in enumerate(steps):
-        r = r_glass * kr; z = z_glass - depth_avail * kz
-        child_fn("LENS_InnerRim%d" % k, lathe("LENS_InnerRim%d" % k, [(r - 0.6, z), (r_glass * (kr + 0.12), z), (r_glass * (kr + 0.12), z + 0.6), (r - 0.6, z + 0.4)], 96), "body")
+    n = 7 if depth_avail >= 10 else 5
+    for k in range(n):
+        f = (k + 1) / (n + 1)                      # 0 -> 1 into the lens
+        r_out = r_glass * (0.97 - 0.55 * f)
+        r_in = r_out - max(0.5, r_glass * 0.06)
+        z = z_glass - depth_avail * (0.12 + 0.78 * f)
+        lip = max(0.25, r_glass * 0.025)
+        # face of the ring plus a short lip on its inner edge (the bright circle in a lens photo)
+        child_fn("LENS_InnerRim%d" % k, lathe("LENS_InnerRim%d" % k, [(r_in, z - lip), (r_in, z), (r_out, z + 0.05), (r_out, z + 0.25), (r_in + 0.15, z + 0.2)], 96), "body")
+    z_inner = z_glass - depth_avail * 0.55
+    child_fn("LENS_InnerGlass", lathe("LENS_InnerGlass", [(0, z_inner + 0.6), (r_glass * 0.42, z_inner + 0.35), (r_glass * 0.46, z_inner), (0, z_inner)], 64), "glass")
+    z_iris = z_glass - depth_avail * 0.97
+    r_io, r_ii = r_glass * 0.44, r_glass * 0.2
+    child_fn("LENS_IrisVisible", lathe("LENS_IrisVisible", [(r_ii, z_iris), (r_io, z_iris), (r_io, z_iris + 0.3), (r_ii, z_iris + 0.3)], 8), "body")
+
+
+def bezel_lips(lathe, child_fn, r_in, r_out, z_at):
+    """the fine raised borders on a lens front: one at the filter-thread rim and one round the glass"""
+    for name, r in (("LENS_BezelLipOuter", r_out - 0.35), ("LENS_BezelLipInner", r_in + 0.3)):
+        z = z_at(r)
+        child_fn(name, lathe(name, [(r - 0.22, z), (r - 0.12, z + 0.22), (r + 0.12, z + 0.22), (r + 0.22, z)], 128), "body")
 
 
 def build(COL, M, mat, lathe, rbox, text_mesh, new_obj, set_mat, motion, anchor_fn=None):
@@ -117,7 +136,9 @@ def build(COL, M, mat, lathe, rbox, text_mesh, new_obj, set_mat, motion, anchor_
     # front ring: the lens name as Canon prints it (light grey capitals), on the sloped face between r 16.2 and 24.6
     face_z = lambda r: 40.8 + (max(16.2, min(24.6, r)) - 16.2) * (0.8 / 8.4)
     child("LENS_PrintFront", ring_text(text_mesh, "LENS_PrintFront", "CANON LENS RF-S18-45mm F4.5-6.3 IS STM", 1.25, 19.6, face_z), "print_grey", parent=ib)
-    front_depth(lathe, lambda n, me, m: child(n, me, m, parent=ib), 16.0, 39.4, 14.0)
+    child("LENS_PrintFilter", ring_text(text_mesh, "LENS_PrintFilter", "φ49mm", 1.25, 19.6, face_z, 270.0), "print_grey", parent=ib)  # filter size, Canon spec 49 mm
+    bezel_lips(lathe, lambda n, me, m: child(n, me, m, parent=ib), 16.2, 24.6, face_z)
+    front_depth(lathe, lambda n, me, m: child(n, me, m, parent=ib), 16.0, 39.4, 16.0)
 
     # internal (educational): aperture diaphragm and glass groups
     ap = child("LENS_Aperture", lathe("LENS_Aperture", [(6.0, 22.0), (23.5, 22.0), (23.5, 22.5), (6.0, 22.5)], 7), "chip", coll="LENS_GLASS")

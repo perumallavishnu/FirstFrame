@@ -43,7 +43,8 @@
         4.2
       ]
     ],
-    "model": "RF50mm F1.8 STM"
+    "model": "RF50mm F1.8 STM",
+    "filter": 43
   },
   "p16": {
     "name": "RF 16mm F2.8 STM",
@@ -88,7 +89,8 @@
         4.2
       ]
     ],
-    "model": "RF16mm F2.8 STM"
+    "model": "RF16mm F2.8 STM",
+    "filter": 43
   },
   "p28": {
     "name": "RF 28mm F2.8 STM",
@@ -128,7 +130,8 @@
         3.6
       ]
     ],
-    "model": "RF28mm F2.8 STM"
+    "model": "RF28mm F2.8 STM",
+    "filter": 55
   },
   "p35": {
     "name": "RF 35mm F1.8 MACRO IS STM",
@@ -191,7 +194,8 @@
       ]
     ],
     "model": "RF35mm F1.8 MACRO IS STM",
-    "front_print": false
+    "front_print": false,
+    "filter": 52
   },
   "tele": {
     "name": "RF-S 55-210mm F5-7.1 IS STM",
@@ -272,7 +276,8 @@
         ]
       ]
     },
-    "model": "RF-S55-210mm F5-7.1 IS STM"
+    "model": "RF-S55-210mm F5-7.1 IS STM",
+    "filter": 55
   },
   "wide": {
     "name": "RF-S 10-18mm F4.5-6.3 IS STM",
@@ -353,7 +358,8 @@
         ]
       ]
     },
-    "model": "RF-S10-18mm F4.5-6.3 IS STM"
+    "model": "RF-S10-18mm F4.5-6.3 IS STM",
+    "filter": 49
   },
   "travel": {
     "name": "RF-S 18-150mm F3.5-6.3 IS STM",
@@ -442,7 +448,8 @@
         ]
       ]
     },
-    "model": "RF-S18-150mm F3.5-6.3 IS STM"
+    "model": "RF-S18-150mm F3.5-6.3 IS STM",
+    "filter": 55
   },
   "p85": {
     "name": "RF 85mm F2 MACRO IS STM",
@@ -556,7 +563,8 @@
         4.2
       ]
     ],
-    "model": "RF85mm F2 MACRO IS STM"
+    "model": "RF85mm F2 MACRO IS STM",
+    "filter": 67
   },
   "super": {
     "name": "RF 100-400mm F5.6-8 IS USM",
@@ -695,6 +703,7 @@
         ]
       ]
     },
-    "model": "RF100-400mm F5.6-8 IS USM"
+    "model": "RF100-400mm F5.6-8 IS USM",
+    "filter": 67
   }
 }

@@ -49,7 +49,7 @@
     if (api) {
       const o = pose(p), n = narrow(), T = api.tgt;
       T.theta = o.theta; T.phi = o.phi; T.radius = o.radius * (n ? 1.4 : 1); T.offX = n ? 0 : o.offX; T.offY = n ? 0.2 : 0; T.explode = o.explode; T.lensOut = o.lensOut; T.flash = o.flash;
-      const want = { power: p > 0.19 && p < 0.335, xray: p > 0.37 && p < 0.5, lens: p > 0.57 && p < 0.9 ? 'p85' : 'kit' };
+      const want = { power: p > 0.19 && p < 0.335, xray: p > 0.37 && p < 0.5, lens: p > 0.57 ? 'prime' : 'kit' }; // one change, made while the lens is pulled out (0.54-0.66); the new lens stays to the end
       if (want.power !== state.power) { state.power = want.power; if (FF.menu.power !== want.power) FF.menu.key('power'); T.power = want.power ? 1 : 0; if (want.power) FF.menu.key('menu'); }
       if (want.xray !== state.xray) { state.xray = want.xray; api.set('xray', want.xray); }
       if (want.lens !== state.lens) { state.lens = want.lens; api.swap(want.lens); }

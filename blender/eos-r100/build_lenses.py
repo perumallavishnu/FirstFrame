@@ -7,7 +7,7 @@ renders; the app shows one lens at a time) with objects named <Kind>__<id>:
 Lens local frame: +Z forward along the optical axis, +Y = top (mount index), profile units mm.
 """
 import bpy, bmesh, json, math, os
-from build_lens import ring_text, front_depth
+from build_lens import ring_text, front_depth, bezel_lips
 from mathutils import Vector, Matrix
 
 mm = 0.001
@@ -126,6 +126,11 @@ def build(COL, M, lathe, text_mesh, new_obj, set_mat, motion, wrap_text, here):
             face_z = lambda r, r_in=r_in, r_out=r_out, tf=tf: (tf - 1.2) + (max(r_in, min(r_out, r)) - r_in) * (1.2 / (r_out - r_in))
             cap = max(1.0, min(1.4, (r_out - r_in) * 0.32))
             obj(S("LENS_PrintFront"), ring_text(text_mesh, "lpf", "CANON LENS " + spec["model"], cap, (r_in + r_out) / 2, face_z), "print_grey", parent=front_parent)
+            if spec.get("filter"):
+                obj(S("LENS_PrintFilter"), ring_text(text_mesh, "lpff", "\u03c6%dmm" % spec["filter"], cap, (r_in + r_out) / 2, face_z, 270.0), "print_grey", parent=front_parent)
+        if r_out - r_in > 1.6:
+            fz = lambda r, r_in=r_in, r_out=r_out, tf=tf: (tf - 1.2) + (max(r_in, min(r_out, r)) - r_in) * (1.2 / max(0.1, r_out - r_in))
+            bezel_lips(lathe, lambda n, me, m: obj(S(n), me, m, parent=front_parent), r_in, r_out, fz)
         front_depth(lathe, lambda n, me, m: obj(S(n), me, m, parent=front_parent), rg, tf - 3.6, max(5.0, min(16.0, tf * 0.45)))
         # internal (educational): aperture and element groups
         ta = tf * 0.45; ra = max(prof, key=lambda p: p[1])[1] * 0.62
