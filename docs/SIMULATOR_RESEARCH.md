@@ -87,6 +87,28 @@ This follows the antislop-ui and awwwards guidance.
 
 Phase D needs downloads (Poly Haven HDRIs, free-licence video clips and a depth-estimation model), so each batch is listed with its source, licence and size for approval before anything is fetched.
 
+## Update, December 2026: real footage and the five reference simulators
+
+Studied for teaching ideas (no code, images or text copied):
+
+| Simulator | What it teaches well | What FirstFrame took from it |
+|---|---|---|
+| [Canon Outside of Auto](https://www.canon.ca/CanonOutsideOfAuto/play) | M, Tv and Av with a "why use this mode" panel, an exposure meter aiming at zero, a timed six-round challenge where hints and reveals cost time | A "use it when" line under every mode; the Shot Match Challenge (six targets, two minutes each, hint −20 s, reveal −40 s) |
+| [CameraSim](https://www.camerasim.com/) | Lighting, distance and focal-length sliders, a tripod toggle that removes shake but not subject blur, a balance between light and settings | The exposure balance in the Exposure tab: scene light on one pan, aperture + shutter + ISO on the other |
+| [Andersen Images](http://www.andersenimages.com/tutorials/exposure-simulator/) | A viewfinder meter from −3 to +3 that blinks beyond the range; "brighter / darker" labels on each slider | The −3..+3 meter under the balance blinks when off the scale; every control has a "− … / + …" note |
+| [dima.fi exposure](https://dima.fi/exposure/) | Light-level presets with an EV readout | Light presets in the Scene tab, bright sun EV 15 down to candle EV 3, with the scene EV shown |
+| [Be The Camera](https://bethecamera.com/) | Real photographs with a cut-out foreground, focus between near and far, noise that depends on sensor size | Real footage with a depth map per clip, so focus and background blur follow real distances |
+
+### How real footage works (`js/footage.js`)
+- Six Pexels clips (waterfall, candle, night street, cyclist, jets, beach portrait), trimmed to 3–8 s, H.264 with a keyframe every 8 frames for fast seeking.
+- Each clip is a three.js surface displaced by a Depth Anything V2 depth map (inverse depth mapped to a near–far range per clip), so the existing thin-lens renderer gives real depth of field. Clips with unreliable depth (cyclist, jets) are flat at the subject distance.
+- Live view samples a ring of the last 16 frames. A capture first seeks through the real frames inside the exposure (up to 96, at 960×540), converts them to linear light, expands clipped highlights (inverse tone mapping, per clip), and averages them into up to 8 time slices that the renderer spreads over the shutter time.
+- Panning slides each frame by the subject's own motion between frames, so a panned subject stays sharp while the background streaks.
+- Zoom lenses stop at the focal length that matches the clip's field of view (`minF`), and the subject distance comes from the depth map.
+
+### Limits, stated in the app
+Fixed field of view, no walking around a recording, clipped video highlights only partly recovered, machine-estimated depth.
+
 ## Sources
 - [CamSim](https://camsim.damoat.com/)
 - [Photography Icon camera simulator](https://photographyicon.com/camera-simulator/)

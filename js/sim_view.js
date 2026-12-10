@@ -30,7 +30,8 @@
     if (id === 'cafe' || id === 'candle') cfg.N = nMax;
     let p = FF.buildParams(cfg); const m = FF.Renderer.meter(p);
     const L = P.meterReading(m.lum, 'evaluative', m.gx, m.gy, { x: 0.5, y: 0.5 });
-    let t = 1 / 125, iso = Math.min(12800, Math.max(100, P.solveISO(sc.ev + Math.log2(L), cfg.N, t)));
+    let t = 1 / 125; const raw = P.solveISO(sc.ev + Math.log2(L), cfg.N, t); let iso = Math.min(12800, Math.max(100, raw));
+    if (raw < 100) t = Math.max(1 / 4000, t * raw / 100);   // bright scenes: a faster shutter, not an overexposed thumbnail
     if (iso >= 6400) { t = 1 / 30; iso = Math.min(12800, Math.max(100, P.solveISO(sc.ev + Math.log2(L), cfg.N, t))); }
     cfg.T = t; p = FF.buildParams(cfg);
     const o = Object.assign(FF.buildDisplay({ iso, M: 8, wbK: sc.cct < 2500 ? 3000 : sc.cct, style: [0.25, 1.1] }), { w: 240, h: 160, win: FF.fullWindow(), ns: 24, passes: 2, seed: 3 });
@@ -135,7 +136,7 @@
       if (e.code === 'Space') { e.preventDefault(); if (e.repeat) return; if (S().drive === 'cont') startBurst(); else sim.shutter(); }
       else if (e.key === 'f' || e.key === 'F') { FF.act.dispatch('af/press', {}, 'viewfinder'); sim.msg(S().afState === 'fail' ? S().afNote : 'Focused'); }
       else if (e.key === 'l' || e.key === 'L') FF.act.dispatch('ae/lock', {}, 'viewfinder');
-      else if (C.scene().three && 'adqews'.indexOf(e.key.toLowerCase()) >= 0 && !e.ctrlKey && !e.metaKey) { const s = S(), sc = C.scene(), k = e.key.toLowerCase(), st = sc.roam.x / 14; const ps = (s.pos || [0, 0]).slice();
+      else if (C.scene().three && C.scene().roam && 'adqews'.indexOf(e.key.toLowerCase()) >= 0 && !e.ctrlKey && !e.metaKey) { const s = S(), sc = C.scene(), k = e.key.toLowerCase(), st = sc.roam.x / 14; const ps = (s.pos || [0, 0]).slice();
         if (k === 'a') ps[0] = Math.max(-sc.roam.x, ps[0] - st); if (k === 'd') ps[0] = Math.min(sc.roam.x, ps[0] + st); if (k === 'q') ps[1] = Math.max(sc.roam.y[0], ps[1] - st * 0.5); if (k === 'e') ps[1] = Math.min(sc.roam.y[1], ps[1] + st * 0.5);
         if (k === 'w' || k === 's') FF.act.dispatch('scene/subject', { dist: k === 'w' ? Math.max(sc.subj.min, s.subjD * 0.94) : Math.min(sc.subj.max, s.subjD / 0.94) }, 'viewfinder');
         else FF.act.dispatch('scene/move', { pos: ps, settle: true }, 'viewfinder'); }

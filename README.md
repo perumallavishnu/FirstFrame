@@ -14,6 +14,9 @@ It runs in your web browser. You don't need a camera, an account or any download
 ![FirstFrame home page](docs/images/home.jpg)
 
 ## What's new
+- The simulator now photographs real video. Six scenes are real recordings: a waterfall, a candle in a dark room, a city street at night, a cyclist passing a wall, an aerobatic jet team and a portrait on a beach. Press the shutter and every video frame inside your exposure is blended, the way a sensor gathers light, so a 1-second waterfall shows real water turned to silk and an 8-second night street shows real tail lights drawn into ribbons. A depth map for each clip makes background blur match the lens and aperture you choose. Panning, camera shake and long lenses work on the real footage too.
+- Ideas from the best free exposure simulators (CameraSim, Canon's Outside of Auto, Andersen Images, dima.fi and Be The Camera): an exposure balance that weighs the scene's light against your settings, a −3 to +3 meter that blinks when you are off the scale, light presets from bright sun (EV 15) to candle (EV 3), "brighter or darker" notes on every control, a "use it when" line for each shooting mode, and a timed Shot Match challenge with hints that cost time.
+- New lessons and exercises for the real scenes: a lesson on practising with real footage and what it can and cannot show, light levels (EV) and the sunny 16 rule in the exposure lesson, a real-cyclist lab, and four new missions (beach portrait, stop the cyclist, pan with a real cyclist, jets with a long lens).
 - Every lens now shows the same depth: concentric inner rings, coated glass, raised grip ribs and a real iris. Change the aperture and you can watch the iris close in the lens front, from wide open at f/1.8 to a pinhole at f/16, with 7 or 9 blades as on the real lens. The method and findings are in [docs/LENS_TEARDOWN.md](docs/LENS_TEARDOWN.md).
 - Bolder type: tall, condensed headlines (Hubot Sans) over a clean text face (Mona Sans), both self-hosted. The light theme now covers the home page story too.
 - Lenses look real up close. Each one carries its exact Canon name on the front ring (for example CANON LENS RF50mm F1.8 STM, read from Canon's photos), and the coated glass is see-through, so you look into the barrel past stepped inner rims instead of at a flat dark disc.
@@ -65,12 +68,14 @@ It runs in your web browser. You don't need a camera, an account or any download
 ### Simulator: take pictures and see why they look that way
 ![The camera simulator](docs/images/simulator.jpg)
 
-- Eleven scenes, each set up to teach one thing: a spinning fan, a waterfall, a passing car, a candlelit table, a night street, and 3D scenes in a concert hall, on a Venice lagoon and at Potsdamer Platz.
+- Fifteen scenes, each set up to teach one thing. Six are real video (a waterfall, a candle, a night street, a cyclist, an air show and a beach portrait), four are 3D sets you can walk around (a concert hall, a carousel, a street and a Venice canal), and the rest are drawn scenes (a spinning fan, a passing car, a café table).
+- Real footage is photographed, not filtered: each capture blends the actual video frames inside the exposure time, and a depth map gives every pixel its distance for depth of field.
+- An exposure balance shows the scene's light against your aperture, shutter speed and ISO, with a −3 to +3 meter that blinks when you are off the scale. Light presets run from bright sun (EV 15) to a candle (EV 3).
 - A viewfinder with live exposure numbers and a histogram. Click to choose where to focus, then half-press the shutter.
 - All the settings a beginner needs, from aperture, shutter speed and ISO to white balance, focus mode, drive and flash.
 - The photo behaves like a real one. A slow shutter blurs movement, a wide aperture blurs the background, a high ISO adds grain, and too much light washes out the bright parts. After each shot you get a short note on what worked and what to change.
 
-### Academy: 15 short lessons
+### Academy: 16 short lessons
 ![Academy lessons](docs/images/academy.jpg)
 
 1. Meet your camera
@@ -87,19 +92,20 @@ It runs in your web browser. You don't need a camera, an account or any download
 12. Lenses and crop factor
 13. Composition basics
 14. Cheat sheet by subject
-15. RAW vs JPEG and basic editing
+15. Practising on real footage
+16. RAW vs JPEG and basic editing
 
 Each lesson has an interactive lab that changes one thing at a time, so you see cause and effect, plus a short quiz.
 
-### Missions: 9 photo challenges
+### Missions: 12 photo challenges
 ![Missions](docs/images/missions.jpg)
 
-*Freeze the fan · Creamy background · Silky waterfall · Pan with the car · Candlelight, no flash · Rescue the silhouette · Light trails · Sharp from front to back · Pan with the cyclist*
+*Freeze the fan · Creamy background · Silky waterfall · Pan with the car · Candlelight, no flash · Portrait on the beach · Light trails · Stop the cyclist · Pan with a real cyclist · Jets with a long lens · Sharp from front to back · Pan with the cyclist (3D)*
 
 Each mission drops you into a scene with a goal. Your photo is scored on blur, exposure, noise and focus for up to three stars, with hints if you get stuck.
 
 ### Shot Match: recreate a photo
-You see a target photo taken in the simulator with hidden settings. You get the same scene and lens, and you set aperture, shutter speed and ISO until your photo matches. Six scenes, three levels each: silk water, frozen fan blades, soft café lights, a stopped car, candlelight and night traffic trails. The score explains each difference in stops, for example "your shutter stayed open 2 stops longer, so moving parts blur more".
+You see a target photo taken in the simulator with hidden settings. You get the same scene and lens, and you set aperture, shutter speed and ISO until your photo matches. Nine scenes, three levels each: silk water, frozen fan blades, soft café lights, a stopped car, candlelight, night traffic trails, a soft beach portrait, a panned cyclist and jets at 210 mm. The Challenge runs six random targets against the clock, two minutes each; a hint costs 20 seconds and revealing a setting costs 40. The score explains each difference in stops, for example "your shutter stayed open 2 stops longer, so moving parts blur more".
 
 ### Lenses & Gear: what the camera can and can't do
 ![Camera specifications](docs/images/lenses.jpg)
@@ -260,6 +266,7 @@ In a Claude Code session in this repo, say **"Build the Nikon Z50 II from intake
 
 ## Accuracy and honesty
 - **This is a learning simulator, not the real camera.** Exposure, depth of field, motion blur, noise and autofocus follow real optics closely enough to learn from. Image quality, autofocus speed and menu depth are simplified.
+- **Real footage has limits.** Each clip was filmed at one field of view, so zoom lenses stop at the widest view it covers, and you cannot walk around a recorded scene. Video highlights were clipped when it was filmed; flames and headlights are expanded back towards their real brightness, but the finest highlight detail is gone. Distances come from a machine-estimated depth map, so depth of field is close but not exact.
 - **Only some modes are simulated.** P, Tv, Av, M, A+ and three scene modes work. Hybrid Auto, creative filters and movie mode are explained rather than simulated.
 - **Approximate parts are marked as approximate:**
   - The access lamp, the DC cord hole, and which holes are the microphone and which the speaker are placed from Canon's diagrams.
@@ -273,6 +280,9 @@ There's no account, sign-up, analytics or tracking. Lesson progress, mission sta
 ## Credits
 - **Not made by or affiliated with Canon Inc.** Canon, EOS, Speedlite and RF are trademarks of Canon Inc., used here only to describe real equipment. The wordmark on the model is set in a similar typeface; it isn't Canon's logo artwork.
 - **Reference material:** Canon's EOS R100 Advanced User Guide and Canon product pages. These were used to build the model and are not redistributed here.
+- **Real footage** (Pexels licence, free to use; trimmed and re-encoded, with depth maps added): waterfall by Tom Fisk, and a candle, a night street, a cyclist, an air show and a beach portrait by Pexels contributors. Each clip's source page is linked in [THIRD-PARTY.md](THIRD-PARTY.md).
+- **Depth maps:** made offline with [Depth Anything V2 Small](https://huggingface.co/depth-anything/Depth-Anything-V2-Small) (Apache 2.0). Only the finished 320×180 maps ship with the site.
+- **Reference simulators studied for teaching ideas:** [CameraSim](https://www.camerasim.com/), [Canon Outside of Auto](https://www.canon.ca/CanonOutsideOfAuto/play), [Andersen Images exposure simulator](http://www.andersenimages.com/tutorials/exposure-simulator/), [dima.fi exposure](https://dima.fi/exposure/) and [Be The Camera](https://bethecamera.com/). No code, images or text were copied.
 - **Logo:** the FirstFrame lens mark was drawn for this project as an SVG.
 - **Libraries:**
   - [Three.js](https://threejs.org) (MIT)

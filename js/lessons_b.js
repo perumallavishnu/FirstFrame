@@ -10,7 +10,7 @@
       { key: 'Aperture priority (Av) with Auto ISO is the best everyday mode for learning. You control depth of field; the camera keeps the exposure right.' },
       { h: 'Exposure compensation' },
       'In P, Tv and Av the camera aims for a middle-grey picture. A white wall comes out grey; a black cat comes out grey. Exposure compensation (EC) tells it to aim brighter (+) or darker (−) by a number of stops. Snow: +1. Dark moody scene: −1.',
-      { lab: { title: 'Exposure compensation on a backlit portrait', scene: 'portrait', lens: 'prime', f: 50, N: 2.8, t: 1 / 500, iso: 100, sliders: ['light', 't'], note: 'The “Light level” slider here stands in for exposure compensation: move it up and watch the face brighten.' } },
+      { lab: { title: 'Exposure compensation on a real beach portrait', scene: 'portrait', lens: 'prime', f: 50, N: 2.8, t: 1 / 1000, iso: 100, sliders: ['light', 't'], note: 'Real footage under a bright overcast sky. The “Light level” slider stands in for exposure compensation: push it up and the face brightens, but the sky behind her clips first.' } },
       { sim: { label: 'Try each mode in the simulator' } }
     ],
     quiz: [
@@ -25,11 +25,13 @@
       { ul: ['<b>Evaluative:</b> looks at the whole frame and uses rules. Best default.', '<b>Partial / Spot:</b> only a small centre area. Use on a face against a bright sky.', '<b>Centre-weighted:</b> the middle counts most.'] },
       { h: 'Backlight' },
       'With the sun behind your subject the average is dominated by sky, so the camera exposes for the sky and the face becomes a silhouette. Fixes: spot metering on the face, +1 to +2 exposure compensation, or fill flash.',
-      { lab: { title: 'Rescue a backlit face', scene: 'portrait', lens: 'prime', f: 50, N: 2.8, t: 1 / 1000, iso: 100, sliders: ['t', 'iso'], note: 'Slow the shutter and watch the face emerge, and the sky burn out. That is the trade-off.' } },
+      { h: 'The opposite case: a bright subject in the dark' },
+      'A candle in a dark room fools the meter the other way. The average is almost black, so the camera brightens everything and the flame burns out to white. Spot-meter the flame, or use −2 to −3 exposure compensation, and the room falls into darkness the way your eyes saw it.',
+      { lab: { title: 'Meter the flame, not the room', scene: 'candle', lens: 'prime', f: 50, N: 1.8, t: 1 / 15, iso: 1600, sliders: ['t', 'iso'], tripod: true, toggles: ['tripod'], note: 'Real candle footage. Start slow and the flame is a white blob. Speed up the shutter until it has colour and shape again: that is what spot metering does for you.' } },
       { h: 'Reading the histogram' },
       'The histogram is a bar graph of how many pixels are dark (left) to bright (right). Mass hard against the right edge means highlights clipped. Mass against the left means crushed shadows. There is no perfect shape; it is a check against losing detail you wanted.',
       { warn: 'Clipped highlights cannot be recovered. If in doubt, expose slightly darker and brighten later.' },
-      { mission: 'backlit' }
+      { mission: 'candle' }
     ],
     quiz: [
       { q: 'A person is backlit by the sun and appears dark. Best first step?', o: ['Stop down', 'Spot meter on the face or add +EC', 'Lower ISO', 'Zoom in'], a: 1, why: 'Tell the camera to expose for the face.' },
@@ -100,13 +102,29 @@
   add({ id: 'genres', min: 6, title: 'Cheat sheet by subject', sum: 'Starting settings for portraits, landscapes, sports, night and more.',
     body: [
       'These are starting points, not laws. Adjust after looking at the result.',
-      { table: [['Subject', 'Mode', 'Aperture', 'Shutter', 'ISO', 'Lens', 'Tip'], ['Portrait', 'Av', 'f/1.8–f/2.8', 'auto', 'Auto', '50 mm', 'Focus on the eye. Soft light from the side.'], ['Landscape', 'Av', 'f/8–f/11', 'auto (tripod if slow)', '100', '18 mm', 'Focus about a third into the scene.'], ['Sports / kids', 'Tv', 'auto', '1/500–1/1000', 'Auto', '55–210', 'Servo AF and burst.'], ['Pets', 'Tv or Av', 'f/2.8–f/5.6', '1/250+', 'Auto', '50 / kit', 'Eye level, patience.'], ['Waterfall', 'Tv or M', 'f/11–f/16', '½–2 s', '100', 'kit', 'Tripod, self-timer.'], ['Night street', 'M', 'f/8', '8–15 s', '100–400', 'kit', 'Tripod. Lights become trails.'], ['Candlelit indoor', 'Av', 'f/1.8', 'auto ≥1/60', '3200', '50 mm', 'Hold your breath. Brace your elbows.'], ['Macro-ish details', 'Av', 'f/5.6–f/8', 'auto', 'Auto', 'kit at 45 mm', 'Stand at the minimum focus distance.']] },
+      { table: [['Subject', 'Mode', 'Aperture', 'Shutter', 'ISO', 'Lens', 'Tip'], ['Portrait', 'Av', 'f/1.8–f/2.8', 'auto', 'Auto', '50 mm', 'Focus on the eye. Soft light from the side.'], ['Air show, birds', 'Tv', 'f/8', '1/1000–1/2000 s', 'Auto', '55-210 at 210 mm', 'IS on, Servo AF, burst.'], ['Cyclist, panning', 'Tv', 'auto', '1/30 s', 'Auto', '18-45 mm', 'Follow the rider and press halfway through the swing.'], ['Landscape', 'Av', 'f/8–f/11', 'auto (tripod if slow)', '100', '18 mm', 'Focus about a third into the scene.'], ['Sports / kids', 'Tv', 'auto', '1/500–1/1000', 'Auto', '55–210', 'Servo AF and burst.'], ['Pets', 'Tv or Av', 'f/2.8–f/5.6', '1/250+', 'Auto', '50 / kit', 'Eye level, patience.'], ['Waterfall', 'Tv or M', 'f/11–f/16', '½–2 s', '100', 'kit', 'Tripod, self-timer.'], ['Night street', 'M', 'f/8', '8–15 s', '100–400', 'kit', 'Tripod. Lights become trails.'], ['Candlelit indoor', 'Av', 'f/1.8', 'auto ≥1/60', '3200', '50 mm', 'Hold your breath. Brace your elbows.'], ['Macro-ish details', 'Av', 'f/5.6–f/8', 'auto', 'Auto', 'kit at 45 mm', 'Stand at the minimum focus distance.']] },
       { sim: { label: 'Try these in the simulator' } }
     ],
     quiz: [
       { q: 'Best starting mode for a football match?', o: ['Av f/16', 'Tv 1/1000 s with Servo AF', 'M 1 s', 'A+ with flash'], a: 1, why: 'Motion requires a fast shutter.' },
       { q: 'Landscape depth of field: choose…', o: ['f/1.8', 'f/8–f/11', 'f/32', 'f/2'], a: 1, why: 'Mid-range apertures balance depth and sharpness.' },
       { q: 'A tripod is most vital for…', o: ['Sports', 'Night street at 10 s', 'Pets', 'Portraits'], a: 1, why: 'Long exposures need stability.' }
+    ] });
+
+  add({ id: 'realfootage', min: 5, title: 'Practising on real footage', sum: 'Why the simulator uses real video, and what it can and cannot show.',
+    body: [
+      'Six of the simulator’s scenes are real recordings: a waterfall, a candle, a night street, a cyclist, an air show and a portrait on a beach. When you press the shutter, the simulator blends every real video frame that falls inside your exposure, the way a sensor gathers light for as long as the shutter is open. So a 1-second waterfall shows real water smoothed into silk, and an 8-second night street shows real tail lights drawn into ribbons. That is why the photos look like photos and not like a game.',
+      { ul: ['<b>Real:</b> the light, the motion, the colours, the people and the scenes.', '<b>Measured:</b> the distance to every part of each frame comes from a depth map, so a wide aperture blurs the background by the right amount for the lens you mount.', '<b>Your camera:</b> shutter speed, aperture, ISO, noise, white balance, metering, focus, hand shake and panning all come from the simulated R100.'] },
+      { h: 'What it cannot do' },
+      { ul: ['Each clip was filmed at one field of view, so zoom lenses stop at the widest view the clip covers.', 'You cannot walk around a recorded scene. The 3D scenes (the café, the carousel, the canal) let you move the camera.', 'Video is already compressed and its brightest highlights were clipped when it was filmed. The simulator expands flames and headlights back towards their real brightness, but the finest highlight detail is gone.'] },
+      { h: 'Where to learn what' },
+      '<b>3D Camera</b> is where you learn the equipment: camera types, every button and menu on the R100, lenses, filters and what each one is for. <b>Simulator</b>, <b>Missions</b> and <b>Shot Match</b> are where you learn to use it: choosing settings, reading the meter and getting the picture you meant.',
+      { sim: { scene: 'cyclist', label: 'Open the real cyclist' } }, { mission: 'panbike' }
+    ],
+    quiz: [
+      { q: 'How does the simulator make a 1-second photo of the real waterfall?', o: ['It applies a blur filter', 'It blends every real video frame inside that second', 'It uses one frame only', 'It speeds up the video'], a: 1, why: 'A sensor collects light for the whole exposure, so the simulator blends all the frames in that time.' },
+      { q: 'Why can you not zoom out wider on the jet clip?', o: ['The lens is broken', 'The clip was filmed at one field of view', 'The camera is in Tv mode', 'Jets are too fast'], a: 1, why: 'A recording contains only what was in frame when it was filmed.' },
+      { q: 'Where do you learn what every menu option on the R100 does?', o: ['Shot Match', 'The 3D Camera section', 'Missions', 'The gallery'], a: 1, why: 'The 3D Camera section teaches the equipment; the simulator teaches technique.' }
     ] });
 
   add({ id: 'raw', min: 6, title: 'RAW vs JPEG and basic editing', sum: 'What the file is and why it matters.',
@@ -133,6 +151,6 @@
     ['Full frame', 'A 36 × 24 mm sensor, the size of 35 mm film.'], ['Histogram', 'A graph of how many pixels sit at each brightness.'], ['IS', 'Image stabilisation. Moves lens elements to cancel small hand movements.'], ['ISO', 'Amplification applied to the sensor signal.'], ['JPEG', 'A compressed, finished image file.'],
     ['Kelvin', 'The unit for colour temperature of light.'], ['Metering', 'How the camera measures scene brightness.'], ['Mirrorless', 'A camera with no mirror; the sensor shows a live view.'], ['ND filter', 'Neutral-density filter. A dark glass that cuts light to allow longer exposures.'], ['Noise', 'Random speckle caused by weak signal and amplification.'],
     ['Panning', 'Following a moving subject with the camera during a slow exposure.'], ['Prime lens', 'A lens with one fixed focal length.'], ['RAW', 'A file with unprocessed sensor data.'], ['Servo AF', 'Autofocus that keeps tracking a moving subject.'], ['Shutter speed', 'How long the sensor is exposed.'],
-    ['Stop', 'A doubling or halving of light.'], ['Telephoto', 'A long focal length that magnifies distant subjects.'], ['Tv / Av', 'Shutter priority / Aperture priority modes on Canon cameras.'], ['White balance', 'Correction for the colour of the light so that whites look white.'], ['Zoom lens', 'A lens that covers a range of focal lengths.']
+    ['Stop', 'A doubling or halving of light.'], ['Sunny 16', 'In bright sun, f/16 with a shutter speed of 1 / ISO gives a correct exposure.'], ['Hand-held rule', 'Use a shutter speed of at least 1 / (focal length × crop factor) to avoid visible shake.'], ['Telephoto', 'A long focal length that magnifies distant subjects.'], ['Tv / Av', 'Shutter priority / Aperture priority modes on Canon cameras.'], ['White balance', 'Correction for the colour of the light so that whites look white.'], ['Zoom lens', 'A lens that covers a range of focal lengths.']
   ].sort((a, b) => a[0].localeCompare(b[0]));
 })();

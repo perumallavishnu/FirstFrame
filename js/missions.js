@@ -51,12 +51,12 @@
       bonus: (m, a) => [ck('ISO 6400 or lower', m.iso <= 6400, 'ISO ' + Math.round(m.iso)), ck('Used f/2.8 or wider', m.N <= 2.85, P_(m.N)), ck('Well exposed', exposureOK(a), '')]
     },
     {
-      id: 'backlit', title: 'Rescue the silhouette', scene: 'portrait', skill: 'Metering', lesson: 'metering', level: 'Intermediate',
-      brief: 'The sun is behind the subject. Expose for the face, not the sky.',
-      hint: 'Try Spot metering on the face (Focus tab or Exposure tab), about +1 exposure compensation, or the built-in flash as fill. Check the histogram.',
-      setup: { mode: 'Av', lens: 'prime' },
-      required: (m, a) => [ck('Face well exposed (brightness 85–175 of 255)', m.subj >= 85 && m.subj <= 175, 'Face brightness ' + Math.round(m.subj) + ' / 255'), ck('Face in focus', m.defocusPx <= 8, 'Focus error: ' + m.defocusPx.toFixed(1) + ' px'), ck('Sharp (under 5 px of shake)', m.shakePx <= 5, '')],
-      bonus: (m, a) => [ck('Sky not mostly blown out (under 25% clipped)', m.clipHi < 0.25, Math.round(m.clipHi * 100) + '% clipped'), ck('ISO 800 or lower', m.iso <= 800, 'ISO ' + Math.round(m.iso))]
+      id: 'beach', title: 'Portrait on the beach', scene: 'portrait', skill: 'Background blur', lesson: 'aperture', level: 'Beginner',
+      brief: 'Real footage of a woman on an overcast beach. Keep her eyes sharp and melt the buildings behind her into soft shapes.',
+      hint: 'Av mode, the 50 mm f/1.8 wide open. Keep the AF point on her face (click it in the viewfinder), never on the sand behind her. Zoom lenses work too, but they cannot open as wide.',
+      setup: { mode: 'Av', lens: 'prime', aperture: 'max' },
+      required: (m, a) => [ck('Face in focus', m.defocusPx <= 8, 'Focus error: ' + m.defocusPx.toFixed(1) + ' px'), ck('Background blurred (3% of frame height or more)', m.bgBlurPct >= 3, m.bgBlurPct.toFixed(1) + '%'), ck('Sharp (under 5 px of shake)', m.shakePx <= 5 || m.tripod, 'Shake: ' + m.shakePx.toFixed(1) + ' px'), ck('Not badly over or underexposed', exposureNotBad(a), '')],
+      bonus: (m, a) => [ck('Very soft background (4% or more)', m.bgBlurPct >= 4, m.bgBlurPct.toFixed(1) + '%'), ck('Well exposed', exposureOK(a), ''), ck('ISO 400 or lower', m.iso <= 400, 'ISO ' + Math.round(m.iso))]
     },
     {
       id: 'trails', title: 'Light trails', scene: 'night', skill: 'Tripod and long exposure', lesson: 'longexp', level: 'Advanced',
@@ -65,6 +65,30 @@
       setup: { mode: 'M', stab: 'tripod' },
       required: (m, a) => [ck('Tripod used', m.tripod, ''), ck('Exposure of 5 s or longer', m.t >= 5, ''), ck('Light trails (600 px or more)', m.subjPx >= 600, Math.round(m.subjPx) + ' px'), ck('Not badly over or underexposed', exposureNotBad(a), '')],
       bonus: (m, a) => [ck('ISO 400 or lower', m.iso <= 400, 'ISO ' + Math.round(m.iso)), ck('Aperture between f/8 and f/16', m.N >= 7.9 && m.N <= 16.1, P_(m.N)), ck('Well exposed', exposureOK(a), '')]
+    }
+    ,{
+      id: 'stopbike', title: 'Stop the cyclist', scene: 'cyclist', skill: 'Shutter speed', lesson: 'shutter', level: 'Beginner',
+      brief: 'Real 50 fps footage of a cyclist riding past a wall. Freeze the rider and the wheels without panning.',
+      hint: 'Tv mode, 1/1000 s or faster, Auto ISO on. Take the shot while the rider is in the frame.',
+      setup: { mode: 'Tv', pan: false },
+      required: (m, a) => [ck('Rider frozen (under 5 px of motion blur)', m.subjPx <= 5, Math.round(m.subjPx) + ' px'), ck('Sharp (under 5 px of shake)', m.shakePx <= 5 || m.tripod, 'Shake: ' + m.shakePx.toFixed(1) + ' px'), ck('Not badly over or underexposed', exposureNotBad(a), '')],
+      bonus: (m, a) => [ck('Under 2 px of motion blur', m.subjPx <= 2, Math.round(m.subjPx) + ' px'), ck('ISO 1600 or lower', m.iso <= 1600, 'ISO ' + Math.round(m.iso)), ck('Well exposed', exposureOK(a), '')]
+    },
+    {
+      id: 'panbike', title: 'Pan with a real cyclist', scene: 'cyclist', skill: 'Panning', lesson: 'shutter', level: 'Intermediate',
+      brief: 'Follow the real cyclist so the rider stays sharp while the stone wall streaks behind.',
+      hint: 'Turn on Pan with subject (Drive tab). Tv mode, 1/30 s. Slower shutter speeds give longer streaks.',
+      setup: { mode: 'Tv', pan: true },
+      required: (m, a) => [ck('Panning on', m.bgPx > 1, ''), ck('Rider sharp (under 12 px of blur)', m.subjPx <= 12, Math.round(m.subjPx) + ' px'), ck('Wall streaked (80 px or more)', m.bgPx >= 80, Math.round(m.bgPx) + ' px'), ck('Not badly over or underexposed', exposureNotBad(a), '')],
+      bonus: (m, a) => [ck('Strong streaks (200 px or more)', m.bgPx >= 200, Math.round(m.bgPx) + ' px'), ck('Well exposed', exposureOK(a), '')]
+    },
+    {
+      id: 'jets', title: 'Jets with a long lens', scene: 'jet', skill: 'Long lens, steady hands', lesson: 'shutter', level: 'Intermediate',
+      brief: 'Real footage of an aerobatic team. Fill the frame with a long lens and keep the jets sharp hand-held.',
+      hint: 'Mount the 55-210 or the 100-400, zoom past 150 mm, Tv mode at 1/1000 s and keep image stabilisation on. The 1/focal-length rule says 1/(focal × 1.6) or faster on this camera.',
+      setup: { mode: 'Tv', lens: 'tele' },
+      required: (m, a) => [ck('Focal length 150 mm or longer', m.f >= 150, Math.round(m.f) + ' mm'), ck('Sharp (under 5 px of shake)', m.shakePx <= 5 || m.tripod, 'Shake: ' + m.shakePx.toFixed(1) + ' px'), ck('Not badly over or underexposed', exposureNotBad(a), '')],
+      bonus: (m, a) => [ck('Under 2 px of shake', m.shakePx <= 2 || m.tripod, ''), ck('200 mm or longer', m.f >= 200, Math.round(m.f) + ' mm'), ck('Well exposed', exposureOK(a), '')]
     }
     ,{
       id: 'deep3d', title: 'Sharp from front to back', scene: 'still3d', skill: 'Depth of field', lesson: 'aperture', level: 'Beginner',
@@ -86,6 +110,7 @@
   function P_(n) { return FF.phys.fmtAperture(n); }
   M.byId = (id) => M.list.find((m) => m.id === id);
   M.active = U.store.get('activeMission', null);
+  if (M.active && !M.byId(M.active)) { M.active = null; U.store.set('activeMission', null); }   // a mission that was retired
 
   M.start = function (id) {
     const m = M.byId(id), C = FF.cam, s = C.state, st = m.setup || {};

@@ -52,8 +52,18 @@
   };
 
   // Render a plan into a canvas progressively. Resolves with the canvas.
-  C.develop = function (plan, opts) {
+  C.develop = async function (plan, opts) {
     opts = opts || {};
+    const fsc = FF.sceneById(plan.cfg.scene);
+    // 3D and footage scenes need three.js, which loads on demand: without it the capture would fall back to a flat scene
+    if (fsc && fsc.three && FF.loadThree && !(FF.Render3D && FF.Render3D.ok)) { try { await FF.loadThree(); FF.Render3D.init(); } catch (e) { /* fall back */ } }
+    if (fsc && fsc.footage && FF.footage) {
+      const prog = opts.onProgress; await FF.footage.prepare(plan, prog ? (f) => prog(f * 0.5) : null);
+      if (prog) opts = Object.assign({}, opts, { onProgress: (f) => prog(0.5 + f * 0.5) });
+    }
+    return developPasses(plan, opts);
+  };
+  function developPasses(plan, opts) {
     const w = opts.w || CAP.w, h = opts.h || CAP.h, passes = opts.passes || CAP.passes, ns = opts.ns || CAP.ns;
     const win = opts.win || FF.fullWindow();
     const out = document.createElement('canvas'); out.width = w; out.height = h;
@@ -70,11 +80,12 @@
         if (i < passes) { opts.sync ? step() : setTimeout(step, 0); return; }
         R.present(p, o, idx);
         ctx.drawImage(R.canvas, 0, R.MAXH - h, w, h, 0, 0, w, h);
+        if (FF.footage) FF.footage.release(plan);
         resolve(out);
       };
       step();
     });
-  };
+  }
 
   // Full shot: plan, develop, analyse, register.
   C.shoot = async function (opts) {

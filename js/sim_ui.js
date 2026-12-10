@@ -45,18 +45,21 @@
     const hist = h('canvas', { class: 'hist', width: 256, height: 86, id: 'hist' });
     sim.histCanvas = hist;
     const readout = h('div', { class: 'mini' });
+    const bal = balanceScale();
     root.append(
       info,
-      U.ctl('Aperture', ap, ''), U.ctl('Shutter speed', sh, ''),
-      U.ctl('ISO', h('div', { class: 'grid', style: { gap: '8px' } }, iso, h('div', { class: 'row' }, isoAuto, isoMax))),
+      U.ctl('Aperture', ap, '− wider (f/1.8): brighter, softer background · + narrower (f/16): darker, more in focus.'),
+      U.ctl('Shutter speed', sh, '− slower (1 s): brighter, motion blurs, hand shake shows · + faster (1/1000 s): darker, motion freezes.'),
+      U.ctl('ISO', h('div', { class: 'grid', style: { gap: '8px' } }, iso, h('div', { class: 'row' }, isoAuto, isoMax)), '+ higher: brighter but grainier. Keep it as low as the light allows.'),
+      U.ctl('Exposure balance', bal.el, 'Light from the scene sits on one pan, your aperture, shutter and ISO on the other. Level is a correct exposure. Past 3 stops either way the meter blinks.'),
       U.ctl('Exposure compensation', h('div', null, ec), 'Tells the camera to make the picture brighter (+) or darker (−) than it thinks is right. Not used in Manual.', ecVal),
       U.ctl('Metering mode', h('div', { class: 'row' }, meter, lockBtn), 'Spot reads only the centre of the frame. Aim at the face, press AE lock, then recompose.'),
       U.ctl('Live histogram', h('div', null, hist, readout), 'Left is shadows, right is highlights. A pile-up at the right edge means blown highlights.')
     );
     reg(() => {
       const m = FF.MODES.find((x) => x.id === S().mode);
-      info.innerHTML = '<b>' + m.label + ' · ' + m.name + '.</b> ' + m.desc + (S().mode === 'SCN' ? ' <i>Scene: ' + S().scn + '</i>' : '');
-      ap.refresh(); sh.refresh(); iso.refresh();
+      info.innerHTML = '<b>' + m.label + ' · ' + m.name + '.</b> ' + m.desc + (S().mode === 'SCN' ? ' <i>Scene: ' + S().scn + '</i>' : '') + (m.why ? '<br><span class="muted">' + m.why + '</span>' : '');
+      ap.refresh(); sh.refresh(); iso.refresh(); bal.refresh();
       isoAuto.input.checked = S().isoAuto || S().mode === 'A+' || S().mode === 'SCN'; isoAuto.input.disabled = S().mode === 'A+' || S().mode === 'SCN';
       isoMax.disabled = !C.isoAutoNow(); isoMax.value = S().isoMaxIdx;
       const manualEC = S().mode === 'M' || S().mode === 'A+' || S().mode === 'SCN';
@@ -67,6 +70,37 @@
       readout.replaceChildren(h('span', null, 'Scene EV ' + (C.sceneEV()).toFixed(1)), h('span', null, 'Meter reads EV ' + mi.EVm.toFixed(1)), h('span', null, 'Offset ' + U.fmt.ev(C.eff.ind) + ' stops'));
     });
     return root;
+  }
+
+  /* Exposure balance: the scene's light against the settings, with a -3..+3 meter (after CameraSim's balance and the
+     viewfinder meter in Andersen's exposure simulator). */
+  function balanceScale() {
+    const NS = 'http://www.w3.org/2000/svg', mk = (tag, a) => { const e = document.createElementNS(NS, tag); Object.keys(a || {}).forEach((k) => e.setAttribute(k, a[k])); return e; };
+    const svg = mk('svg', { viewBox: '0 0 300 160', class: 'bal', role: 'img', 'aria-label': 'Exposure balance' });
+    const beam = mk('g'), stand = mk('path', { d: 'M150 44 L136 92 L164 92 Z', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.4, opacity: 0.55 });
+    beam.append(mk('line', { x1: 40, y1: 40, x2: 260, y2: 40, stroke: 'currentColor', 'stroke-width': 2 }), mk('circle', { cx: 150, cy: 40, r: 3.5, fill: 'currentColor' }));
+    const pan = (x) => { const g = mk('g'); g.append(mk('line', { x1: x, y1: 40, x2: x - 26, y2: 66, stroke: 'currentColor', 'stroke-width': 1 }), mk('line', { x1: x, y1: 40, x2: x + 26, y2: 66, stroke: 'currentColor', 'stroke-width': 1 }), mk('path', { d: 'M' + (x - 30) + ' 66 Q' + x + ' 80 ' + (x + 30) + ' 66 Z', fill: 'var(--panel-2, rgba(127,127,127,.12))', stroke: 'currentColor', 'stroke-width': 1.2 })); const t = mk('text', { x, y: 62, 'text-anchor': 'middle', 'font-size': 10, fill: 'currentColor', 'font-family': 'IBM Plex Mono, monospace' }); const cap = mk('text', { x, y: 90, 'text-anchor': 'middle', 'font-size': 9, fill: 'currentColor', opacity: 0.7, 'letter-spacing': '.08em' }); g.append(t, cap); return { g, t, cap, x }; };
+    const L = pan(40), R = pan(260); beam.append(L.g, R.g);
+    L.cap.textContent = 'LIGHT'; R.cap.textContent = 'SETTINGS';
+    const meter = mk('g', { class: 'bal-meter' });
+    for (let i = -3; i <= 3; i++) { const x = 150 + i * 30; meter.append(mk('line', { x1: x, y1: 108, x2: x, y2: i % 3 === 0 ? 100 : 103, stroke: 'currentColor', 'stroke-width': 1 })); const tx = mk('text', { x, y: 124, 'text-anchor': 'middle', 'font-size': 9, fill: 'currentColor', opacity: 0.7, 'font-family': 'IBM Plex Mono, monospace' }); tx.textContent = i > 0 ? '+' + i : String(i); meter.append(tx); }
+    meter.append(mk('line', { x1: 60, y1: 108, x2: 240, y2: 108, stroke: 'currentColor', 'stroke-width': 1 }));
+    const mark = mk('path', { d: 'M0 96 L-5 88 L5 88 Z', fill: 'var(--accent)' }); meter.append(mark);
+    meter.setAttribute('transform', 'translate(0 30)'); svg.append(stand, beam, meter);
+    const word = h('div', { class: 'mini' });
+    const el = h('div', null, svg, word);
+    const refresh = () => {
+      const e = C.eff; if (!e || !isFinite(e.ind) || !isFinite(e.N)) return;
+      const ind = e.ind, ang = -Math.max(-3.5, Math.min(3.5, ind)) * 4;
+      beam.setAttribute('transform', 'rotate(' + ang.toFixed(2) + ' 150 40)');
+      [L, R].forEach((p) => p.g.setAttribute('transform', 'rotate(' + (-ang).toFixed(2) + ' ' + p.x + ' 40)'));
+      const evSet = Math.log2(e.N * e.N / e.t) - Math.log2(e.iso / 100);
+      L.t.textContent = 'EV ' + (evSet + ind).toFixed(1); R.t.textContent = 'EV ' + evSet.toFixed(1);
+      mark.setAttribute('transform', 'translate(' + (150 + Math.max(-3.3, Math.min(3.3, ind)) * 30).toFixed(1) + ' 0)');
+      svg.classList.toggle('over', Math.abs(ind) > 3);
+      word.textContent = Math.abs(ind) < 0.34 ? 'Balanced: a correct exposure' : (ind > 0 ? 'Too much light by ' : 'Too little light by ') + Math.abs(ind).toFixed(1) + ' stops' + (Math.abs(ind) > 3 ? ' (off the scale)' : '');
+    };
+    return { el, refresh };
   }
 
   /* ---------- FOCUS pane ---------- */
@@ -196,7 +230,7 @@
     sim.redrawRig = () => { rig.innerHTML = rigSVG(); };
     reg(() => {
       const l = C.lens(), s = S();
-      zoom.min = l.fmin; zoom.max = l.fmax; zoom.value = s.f; zoom.disabled = l.fmin === l.fmax;
+      zoom.min = FF.cam.fMin(l); zoom.max = l.fmax; zoom.value = s.f; zoom.disabled = FF.cam.fMin(l) === l.fmax;
       zv.textContent = Math.round(s.f) + ' mm · ' + Math.round(C.fEq()) + ' mm equiv.';
       Array.from(cards.children).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === s.lens)));
       const r = C.apRange();
@@ -214,6 +248,8 @@
     const desc = h('div', { class: 'callout small' });
     const light = h('input', { type: 'range', min: -5, max: 3, step: 0.5, value: 0, 'aria-label': 'Light level', oninput: (e) => D('scene/light', { ev: +e.target.value }) });
     const lv = h('span');
+    const LIGHTS = [['Bright sun', 15], ['Hazy sun', 14], ['Cloudy', 13], ['Overcast or shade', 12], ['Bright indoors', 8], ['Home lamps', 7], ['Lit street at night', 5], ['Candle', 3]];
+    const presets = h('div', { class: 'row lightp' }, LIGHTS.map(([n, ev]) => h('button', { class: 'btn sm', type: 'button', 'data-ev': ev, title: 'EV ' + ev, onclick: () => D('scene/light', { ev: ev - C.scene().ev }) }, n + ' · ' + ev)));
     const cctT = U.toggle('Change colour of the light', S().cctOn, (v) => D('scene/cct', { on: v }));
     const cct = h('input', { type: 'range', min: 2000, max: 10000, step: 100, value: 5000, 'aria-label': 'Light colour temperature', oninput: (e) => D('scene/cct', { k: +e.target.value }) });
     const cv = h('span');
@@ -224,22 +260,24 @@
     const move = (i) => h('input', { type: 'range', min: -1, max: 1, step: 0.05, value: 0, 'aria-label': i ? 'Camera height' : 'Move left or right', oninput: (e) => { const ps = (S().pos || [0, 0]).slice(); ps[i] = +e.target.value; D('scene/move', { pos: ps, settle: true }); } });
     const mx = move(0), my = move(1), mxv = h('span'), myv = h('span');
     const roamCtl = h('div', null, U.ctl('Move left / right', mx, 'Walk around the subject. The camera keeps facing it. Keys: A and D.', mxv), U.ctl('Camera height', my, 'Crouch for a low angle or climb for a high one. Keys: Q and E. W and S walk closer or back.', myv));
+    const distCtl = U.ctl('Distance to subject', dist, 'Walk closer or step back. Closer means a bigger subject and shallower depth of field.', dv);
     const pause = U.toggle('Pause the scene', S().paused, (v) => D('scene/pause', { on: v }));
     const aim = h('button', { class: 'btn sm', type: 'button', onclick: () => D('scene/move', { aim: [0, 0], settle: true }) }, 'Re-centre camera');
     root.append(
       U.ctl('Wall screen', sel), h('div', { class: 'ctl' }, desc),
-      U.ctl('Light level', light, 'Dim or brighten the whole scene, from late dusk to bright sun.', lv),
+      U.ctl('Light level', h('div', { class: 'grid', style: { gap: '8px' } }, light, presets), 'Light is measured in EV: bright sun is about EV 15, an overcast day EV 12, a lit street EV 5, a candle EV 3. Each step is one stop, double or half the light.', lv),
       U.ctl('Light colour', h('div', { class: 'grid', style: { gap: '6px' } }, cctT, cct), 'Warm bulbs are about 2700 K. Daylight is about 5500 K. Cloudy shade is 7000 K and up.', cv),
-      U.ctl('Distance to subject', dist, 'Walk closer or step back. Closer means a bigger subject and shallower depth of field.', dv), roamCtl, spdCtl,
+      distCtl, roamCtl, spdCtl,
       U.ctl('Playback', h('div', { class: 'row' }, pause, aim), 'Drag on the viewfinder to aim the camera. Scroll over it to change the main setting.')
     );
     reg(() => {
       const sc = C.scene(), s = S();
-      sel.value = s.scene; desc.innerHTML = '<b>' + sc.skill + '.</b> ' + sc.desc + '<br><span class="muted">Tip: ' + sc.tip + '</span>';
-      light.value = s.light; lv.textContent = U.fmt.ev(s.light) + ' EV';
+      sel.value = s.scene; desc.innerHTML = '<b>' + sc.skill + '.</b> ' + sc.desc + '<br><span class="muted">Tip: ' + sc.tip + '</span>' + (sc.footage ? '<br><span class="muted">Real footage: the clip was filmed at one field of view, so zoom lenses stop at ' + sc.footage.minF + ' mm here. You cannot walk closer, so use focal length and aperture to shape the picture.</span>' : '');
+      light.value = s.light; lv.textContent = 'scene EV ' + C.sceneEV().toFixed(1);
+      Array.from(presets.children).forEach((b) => { const d = +b.dataset.ev - sc.ev; b.disabled = d < -5 || d > 3; b.classList.toggle('primary', Math.abs(C.sceneEV() - +b.dataset.ev) < 0.26); });
       cctT.input.checked = s.cctOn; cct.value = s.cct; cv.textContent = Math.round(C.sceneCCT()) + ' K';
       dist.min = sc.subj.min; dist.max = sc.subj.max; dist.value = s.subjD; dv.textContent = sc.subj.label + ' at ' + U.fmt.dist(s.subjD);
-      spdCtl.style.display = sc.speed ? '' : 'none'; roamCtl.style.display = sc.roam ? '' : 'none';
+      spdCtl.style.display = sc.speed ? '' : 'none'; distCtl.style.display = sc.footage ? 'none' : ''; roamCtl.style.display = sc.roam ? '' : 'none';
       if (sc.roam) { const ps = s.pos || (s.pos = [0, 0]); mx.min = -sc.roam.x; mx.max = sc.roam.x; mx.value = ps[0]; my.min = sc.roam.y[0]; my.max = sc.roam.y[1]; my.value = ps[1]; mxv.textContent = (ps[0] === 0 ? 'centre' : U.fmt.dist(Math.abs(ps[0])) + (ps[0] < 0 ? ' left' : ' right')); myv.textContent = (ps[1] >= 0 ? '+' : '−') + U.fmt.dist(Math.abs(ps[1])); }
       if (sc.speed) { spd.min = sc.speed.min; spd.max = sc.speed.max; spd.step = sc.speed.step; spd.value = s.speed; sv.textContent = s.speed + ' ' + sc.speed.unit; spdCtl.querySelector('.lab span').textContent = sc.speed.label; }
     });

@@ -8,7 +8,7 @@
      sliders: [keys], width, height, t0, title, note */
   FF.lab = function (o) {
     const sc = FF.sceneById(o.scene), lens = FF.lensById(o.lens || sc.start.lens);
-    const st = Object.assign({ f: sc.start.f, N: lens.at(sc.start.f, lens.maxAp), t: 1 / 250, iso: 400, subjD: sc.subj.def, speed: sc.speed ? sc.speed.def : 0, light: 0, cct: sc.cct, wbK: 5200, tripod: false, is: true, comp: null, focus: null, t0: 3, zoom: false }, o);
+    const st = Object.assign({ f: sc.start.f, N: lens.at(sc.start.f, lens.maxAp), t: 1 / 250, iso: 400, subjD: sc.subj.def, speed: sc.speed ? sc.speed.def : (sc.footage ? sc.footage.speed : 0), light: 0, cct: sc.cct, wbK: 5200, tripod: false, is: true, comp: null, focus: null, t0: 3, zoom: false }, o);
     st.cct = o.cct || sc.cct;
     const W = o.width || 540, H = Math.round(W * 2 / 3);
     const cv = h('canvas', { width: W, height: H, 'aria-label': (o.title || 'Experiment') + ' preview' });
@@ -35,6 +35,10 @@
     }
     async function draw() {
       const my = ++token;
+      // 3D and real-footage scenes: load three.js and the clip before metering, or the first reading is of an empty scene
+      if (sc.three && FF.loadThree && !(FF.Render3D && FF.Render3D.ok)) { try { await FF.loadThree(); FF.Render3D.init(); } catch (e) { /* flat fallback */ } }
+      if (sc.footage && FF.footage) { await FF.footage.clip(sc.id).ready; FF.Renderer.meter(FF.buildParams({ scene: o.scene, lens: lens.id, f: st.f, N: st.N, focusM: st.subjD, t0: 0, T: 0, subjD: st.subjD, speed: 0, evOffset: 0, cct: st.cct })); }
+      if (my !== token) return;
       meter();
       const e = settle(); e.ind = P.indicator(EVm, e.N, e.t, e.iso);
       const focus = st.focus || st.subjD;

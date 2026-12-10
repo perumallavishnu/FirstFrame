@@ -76,7 +76,7 @@
     stageEl = h('section', { class: 'lp-stage' + (reduce() ? ' static' : ''), 'aria-label': 'Introduction' },
       h('div', { class: 'lp-sticky' }, stage3d, flashEl, sheet, h('div', { class: 'lp-caps' }, caps), h('nav', { class: 'lp-ticks', 'aria-label': 'Chapters' }, ticks), h('div', { class: 'lp-hint', 'aria-hidden': 'true' }, 'Scroll')));
     const L = FF.lessons.list, pr = FF.progress.data;
-    const groups = [['Start here', ['meet', 'light']], ['Exposure', ['triangle', 'aperture', 'shutter', 'longexp', 'iso']], ['Control', ['modes', 'metering', 'focus', 'wb']], ['Seeing', ['lenses', 'composition', 'genres', 'raw']]];
+    const groups = [['Start here', ['meet', 'light', 'realfootage']], ['Exposure', ['triangle', 'aperture', 'shutter', 'longexp', 'iso']], ['Control', ['modes', 'metering', 'focus', 'wb']], ['Seeing', ['lenses', 'composition', 'genres', 'raw']]];
     const course = h('section', { class: 'lp-sec' }, h('div', { class: 'lp-head' }, h('span', { class: 'lp-k' }, 'The course'), h('h2', null, 'Four parts. About two hours. Nothing to buy.'), h('p', { class: 'lead' }, 'Each lesson is five to nine minutes, has a live experiment that uses the same optics as the simulator, and ends with a three-question check.')),
       h('div', { class: 'lp-course' }, groups.map((g, gi) => h('div', { class: 'lp-part' }, h('div', { class: 'lp-num' }, '0' + (gi + 1)), h('h3', null, g[0]), h('ol', null, g[1].map((id) => { const l = FF.lessons.byId(id); return l ? h('li', null, h('a', { href: '#lesson-' + id }, l.title), h('span', { class: 'small muted' }, (pr.lessons[id] ? '✓ done · ' : '') + l.min + ' min')) : null; }))))));
     const sc3 = FF.SCENES.filter((s) => s.three), sc2 = FF.SCENES.filter((s) => !s.three);

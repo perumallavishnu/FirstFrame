@@ -92,3 +92,20 @@
 .lab-name { font: 650 .72rem var(--f-display); font-stretch: 118%; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
 .lab-row .mono { text-align: right; font-size: .82rem; }
 @media (max-width: 560px) { .lab-row { grid-template-columns: 1fr auto; } .lab-row input { grid-column: 1 / -1; order: 3; } }
+
+/* exposure balance (light vs settings) and light presets */
+.bal { width: 100%; max-width: 340px; display: block; color: var(--ink, currentColor); }
+.bal .bal-meter path { transition: transform .25s ease; }
+.bal g { transition: transform .35s cubic-bezier(.3,1.4,.5,1); }
+.bal.over .bal-meter path { animation: ffblink .7s steps(2, start) infinite; fill: var(--warn, #e0a030); }
+@keyframes ffblink { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .bal g, .bal .bal-meter path { transition: none; } .bal.over .bal-meter path { animation: none; } }
+.lightp { gap: 6px; flex-wrap: wrap; } .lightp .btn { font-size: .74rem; padding: 4px 8px; }
+
+/* Shot Match challenge */
+.sm-run { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sm-timer { font-size: 1.15rem; font-weight: 600; min-width: 3.2em; }
+.sm-timer.low { color: var(--bad, #e5534b); }
+.sm-challenge { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; border: 1px solid var(--line); border-radius: var(--r-sm, 8px); padding: 14px 18px; margin: 18px 0; }
+.sm-challenge h2 { margin: 0 0 4px; } .sm-challenge p { margin: 0; }
+.sm-final ol { padding-left: 1.2em; } .sm-final h3 { margin-top: 0; }

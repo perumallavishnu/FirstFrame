@@ -42,7 +42,7 @@
     return (rts[k] = new T3.WebGLRenderTarget(w, h, { type, format: T3.RGBAFormat, depthBuffer: !!depth, minFilter: T3.NearestFilter, magFilter: T3.NearestFilter, colorSpace: T3.LinearSRGBColorSpace }));
   }
   function getScene(id) {
-    if (!R3.scenes[id]) { const s = FF.SCENES3D[id](T3, helpers()); s.id = id; R3.scenes[id] = s; }
+    if (!R3.scenes[id]) { const b = (FF.SCENES3D && FF.SCENES3D[id]) || (FF.footage && FF.footage.builder(id)); const s = b(T3, helpers()); s.id = id; R3.scenes[id] = s; }
     return R3.scenes[id];
   }
   function helpers() {

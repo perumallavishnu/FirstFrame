@@ -36,21 +36,23 @@
   /* ----- scene / lens changes ----- */
   C.setScene = function (id, opts) {
     const sc = FF.sceneById(id), s = S();
-    s.scene = id; s.subjD = sc.subj.def; s.speed = sc.speed ? sc.speed.def : 0; s.light = 0; s.cctOn = false; s.cct = sc.cct;
+    s.scene = id; s.subjD = sc.subj.def; s.speed = sc.speed ? sc.speed.def : (sc.footage ? sc.footage.speed : 0); if (FF.footage) FF.footage.setActive(id); s.light = 0; s.cctOn = false; s.cct = sc.cct;
     s.aim = [0, 0]; s.pos = [0, 0]; s.pan = false; s.aeLock = null; s.af = { x: 0.5, y: 0.5 };
-    if (!opts || !opts.keepLens) { C.setLens(sc.start.lens, sc.start.f); }
+    if (!opts || !opts.keepLens) { C.setLens(sc.start.lens, sc.start.f); } else C.setFocal(s.f);
     s.focusDist = s.focusTarget = sc.subj.def; s.afState = 'idle';
     C.refreshMeter(true); C.afPress(true);
     C.emit('scene');
   };
   C.setLens = function (id, f) {
     const s = S(), l = FF.lensById(id);
-    s.lens = id; s.f = Math.min(l.fmax, Math.max(l.fmin, f || l.fmin));
+    s.lens = id; s.f = Math.min(l.fmax, Math.max(C.fMin(l), f || l.fmin));
     C.clampAperture();
     s.mfDist = Math.max(s.mfDist, l.mfd(s.f));
     C.emit('lens');
   };
-  C.setFocal = (f) => { const l = C.lens(); S().f = Math.min(l.fmax, Math.max(l.fmin, Math.round(f))); C.clampAperture(); C.emit('lens'); };
+  // a video scene was filmed at one field of view: zoom lenses stop at the widest view the footage covers
+  C.fMin = (l) => { const sc = C.scene(), m = sc && sc.footage ? sc.footage.minF : 0; return Math.min(l.fmax, Math.max(l.fmin, m)); };
+  C.setFocal = (f) => { const l = C.lens(); S().f = Math.min(l.fmax, Math.max(C.fMin(l), Math.round(f))); C.clampAperture(); C.emit('lens'); };
   C.apRange = () => P.apertureRange(C.lens(), S().f);
   C.clampAperture = function () { const r = C.apRange(), s = S(); s.aIdx = Math.min(r[1], Math.max(r[0], s.aIdx)); };
 

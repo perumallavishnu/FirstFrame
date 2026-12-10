@@ -21,7 +21,7 @@
     if (b.x) return FF.explain[b.x]();
     if (b.table) return h('div', { class: 'tablewrap' }, h('table', null, h('thead', null, h('tr', null, b.table[0].map((c) => h('th', null, c)))), h('tbody', null, b.table.slice(1).map((r) => h('tr', null, r.map((c) => h('td', { html: c })))))));
     if (b.sim) return h('p', null, h('a', { class: 'btn primary', href: '#simulator', onclick: () => { if (b.sim.scene && FF.cam) { FF.cam.setScene(b.sim.scene); } } }, b.sim.label || 'Practise in the simulator'));
-    if (b.mission) return h('p', null, h('a', { class: 'btn primary', href: '#missions' }, 'Take the mission: ' + FF.missions.byId(b.mission).title));
+    if (b.mission) { const ms = FF.missions.byId(b.mission); return ms ? h('p', null, h('a', { class: 'btn primary', href: '#missions' }, 'Take the mission: ' + ms.title)) : null; }
     return null;
   }
 
@@ -55,13 +55,13 @@
     return wrap;
   }
 
-  /* ----- course structure: five modules over the fifteen lessons ----- */
+  /* ----- course structure: five modules over the sixteen lessons ----- */
   const MODULES = [
     { name: 'Foundations', from: 0, to: 2 },
     { name: 'Exposure', from: 2, to: 7 },
     { name: 'Taking control', from: 7, to: 10 },
     { name: 'Colour and lenses', from: 10, to: 12 },
-    { name: 'Making pictures', from: 12, to: 15 }
+    { name: 'Making pictures', from: 12, to: 16 }
   ];
   const doneOf = () => FF.progress.data.lessons;
   function outline(currentId) {
@@ -149,7 +149,13 @@
       'They are measured in <b>stops</b>. One stop is a doubling or halving of brightness. Open the aperture one stop, or halve the shutter time, or double the ISO, and the picture changes by one stop. This lets you trade one for another: a faster shutter needs a wider aperture or a higher ISO to stay equally bright.',
       { lab: { title: 'Trade one for another and the picture stays equally bright', scene: 'cafe', lens: 'prime', f: 50, N: 2.8, t: 1 / 100, iso: 800, sliders: ['N', 't', 'iso'], comp: 'iso', toggles: ['comp'], subjD: 1.2, note: 'The checkbox keeps exposure constant: move the aperture or the shutter and ISO follows. Look at what else changes besides brightness: background blur, noise and sharpness.' } },
       { key: 'Each control has a side effect. Aperture changes depth of field. Shutter speed changes motion blur. ISO changes noise. Choosing exposure is choosing which side effect you want.' },
-      { table: [['Control', 'Brighter picture by…', 'Side effect'], ['Aperture', 'Wider (smaller f-number)', 'Shallower depth of field'], ['Shutter', 'Slower', 'More motion blur and shake'], ['ISO', 'Higher', 'More noise']] }
+      { table: [['Control', 'Brighter picture by…', 'Side effect'], ['Aperture', 'Wider (smaller f-number)', 'Shallower depth of field'], ['Shutter', 'Slower', 'More motion blur and shake'], ['ISO', 'Higher', 'More noise']] },
+      { h: 'How much light is there? (EV)' },
+      'Photographers measure the light itself in <b>EV</b> (exposure value), on the same one-stop scale. Bright sun is about EV 15, an overcast day EV 12, a bright room EV 8, a lit street at night EV 5 and a single candle EV 3. Every EV step down is half the light, so a candle-lit room has about 4,000 times less light than a sunny beach.',
+      { table: [['Light', 'EV', 'A starting exposure at ISO 100'], ['Bright sun', '15', 'f/16 at 1/125 s (the “sunny 16” rule)'], ['Cloudy', '13', 'f/8 at 1/125 s'], ['Overcast or shade', '12', 'f/5.6 at 1/125 s'], ['Bright indoors', '8', 'f/2 at 1/60 s'], ['Lit street at night', '5', 'f/8 at 2 s on a tripod'], ['Candle', '3', 'f/1.8 at 1/15 s (or ISO 1600 at 1/60 s)']] },
+      'Think of a balance: the scene’s light sits on one pan, and your aperture, shutter speed and ISO on the other. A correct exposure is when they balance. The simulator’s Exposure tab shows this balance live, with a meter from −3 to +3 stops that blinks when you are off the scale, and the Scene tab has light presets from bright sun to candle.',
+      { lab: { title: 'Change the light, keep the picture', scene: 'water', f: 24, N: 11, t: 1 / 15, iso: 100, sliders: ['light', 't'], tripod: true, toggles: ['tripod'], note: 'Real waterfall footage. Dim the light by a few stops, then win the brightness back with a slower shutter. Watch the water turn from droplets to silk as you do.' } },
+      { sim: { scene: 'water', label: 'Try the light presets on the real waterfall' } }
     ],
     quiz: [
       { q: 'You change from f/4 to f/2.8. What happens to the light?', o: ['Halved', 'Doubled (one stop more)', 'Four times as much', 'No change'], a: 1, why: 'Each full f-stop step (f/2.8, 4, 5.6, 8…) halves or doubles the light.' },
@@ -184,7 +190,10 @@
       { lab: { title: 'The fan at different shutter speeds', scene: 'fan', f: 30, N: 5.6, t: 1 / 250, iso: 800, speed: 1500, sliders: ['t', 'speed'], comp: 'iso', toggles: ['comp'], note: 'The fan turns at the rpm shown. Faster shutters freeze the blades; slower ones draw them into a blur.' } },
       { h: 'Panning' },
       'To keep a moving subject sharp and streak the background, use a medium speed such as 1/30 s and swing the camera to follow the subject. In the simulator, turn on “Pan with subject” in the Drive tab.',
-      { mission: 'freeze' }
+      { lab: { title: 'A real cyclist: freeze, blur or pan', scene: 'cyclist', f: 30, N: 16, t: 1 / 30, iso: 200, sliders: ['t'], comp: 'iso', toggles: ['comp', 'pan'], tripod: true, note: 'Real 50 fps footage. Every frame that falls inside the exposure is blended, the way a sensor collects light. At 1/1000 s the wheels freeze. At 1/15 s the rider smears. Turn on panning and the wall streaks instead.' } },
+      { h: 'Long lenses and hand shake' },
+      'Zooming in magnifies your own movement as much as the subject. At 210 mm on the R100 the hand-held rule asks for about 1/340 s, and an air show or a bird asks for 1/1000 s anyway. Image stabilisation helps with your shake, not with the subject’s motion.',
+      { mission: 'freeze' }, { mission: 'stopbike' }, { mission: 'jets' }
     ],
     quiz: [
       { q: 'You want to freeze a running dog. Roughly what shutter speed?', o: ['1/15 s', '1/60 s', '1/500 s', '1 s'], a: 2, why: 'Fast subjects need 1/500 s or faster.' },

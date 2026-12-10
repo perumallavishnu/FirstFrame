@@ -165,6 +165,7 @@
 
   /* ---------- Scenes (the "walls") ---------- */
   // glIndex matches the shader. subj = movable subject layer distance (m). speed = scene-specific motion parameter.
+  const FF_FOOT = (id) => (FF.FOOTAGE ? FF.FOOTAGE[id] : null);
   FF.SCENES = [
     {
       id: 'fan', gl: 0, name: 'Spinning Fan', skill: 'Freeze motion', concept: 'Shutter speed', ev: 11.5, cct: 5600,
@@ -175,12 +176,11 @@
       tip: 'Blade tips travel about 2π × 0.21 m × rev/s. Try 1/1000 s or faster.'
     },
     {
-      id: 'water', gl: 1, name: 'Waterfall', skill: 'Silky water', concept: 'Long exposure', ev: 9.0, cct: 6800,
-      desc: 'A shaded gorge. A long exposure turns falling water into silk, but it needs a tripod.',
-      subj: { min: 7, max: 14, def: 11, label: 'Waterfall' }, bg: [16.0],
-      speed: { label: 'Water speed', unit: 'm/s', min: 2, max: 10, step: 0.5, def: 6 },
-      start: { lens: 'kit', f: 24 }, moving: true, tripodHint: true,
-      tip: 'Low ISO, small aperture and a slow shutter. Put the camera on the tripod.'
+      id: 'water', gl: 1, three: true, footage: FF_FOOT('water'), video: true, place: 'Real footage', name: 'Waterfall Over Rock', skill: 'Silky water', concept: 'Long exposure', ev: 10.5, cct: 6200,
+      desc: 'Real video of a waterfall pouring over a granite face, filmed from a tripod. Every frame is real, so a slow shutter averages real falling water into silk, and a fast one freezes real droplets.',
+      subj: { min: 4, max: 30, def: 6, label: 'Waterfall' }, bg: [30.0],
+      speed: null, start: { lens: 'kit', f: 24 }, moving: true, tripodHint: true,
+      tip: 'Tripod, ISO 100, f/16, then slow the shutter to 1/2 s or longer. Try 1/1000 s too and compare.'
     },
     {
       id: 'car', gl: 2, name: 'Passing Car', skill: 'Panning', concept: 'Motion blur', ev: 14.5, cct: 5500,
@@ -198,26 +198,39 @@
       tip: 'Wide aperture, longer focal length, closer to the cup, further from the lights.'
     },
     {
-      id: 'portrait', gl: 4, name: 'Golden Hour Portrait', skill: 'Backlight', concept: 'Metering', ev: 13.0, cct: 4300,
-      desc: 'Sun behind the subject. The camera sees a bright sky and underexposes the face.',
-      subj: { min: 1.2, max: 6, def: 2.4, label: 'Portrait' }, bg: [14.0, 200.0],
+      id: 'portrait', gl: 4, three: true, footage: FF_FOOT('portrait'), video: true, place: 'Real footage', name: 'Portrait on the Beach', skill: 'Background blur', concept: 'Aperture & focus', ev: 12.5, cct: 5800,
+      desc: 'Real video of a woman on a beach on a bright overcast day, with buildings far behind her. Her distance and the background distance come from a depth map, so the background blurs as it would through a real lens.',
+      subj: { min: 1.2, max: 6, def: 1.85, label: 'Face' }, bg: [40.0],
       speed: null, start: { lens: 'prime', f: 50 }, moving: false,
-      tip: 'Try spot metering on the face, +2 exposure compensation, or fill flash.'
+      tip: 'Use Av, f/1.8 to f/2.8 and focus on the eyes. Then try f/11 and see the buildings come back.'
     },
     {
-      id: 'candle', gl: 5, name: 'Candlelit Table', skill: 'Low light', concept: 'ISO & noise', ev: 1.5, cct: 1900,
-      desc: 'One candle and nothing else. Learn how ISO, aperture and shutter trade off when light is scarce.',
-      subj: { min: 0.6, max: 1.5, def: 1.0, label: 'Candle' }, bg: [1.8, 3.5, 6.0],
+      id: 'candle', gl: 5, three: true, footage: FF_FOOT('candle'), video: true, place: 'Real footage', name: 'Candle in the Dark', skill: 'Low light', concept: 'ISO & noise', ev: 3.0, cct: 2000,
+      desc: 'Real video of a single candle burning in a dark room. There is almost no light, so you have to trade aperture, shutter speed and ISO against noise and blur, and the flame fools the meter.',
+      subj: { min: 0.5, max: 2.5, def: 0.7, label: 'Candle' }, bg: [3.0],
       speed: null, start: { lens: 'prime', f: 50 }, moving: false,
-      tip: 'f/1.8 helps a lot. Watch the shutter speed against hand shake.'
+      tip: 'Open up to f/1.8, keep the shutter near 1/60 s, and raise ISO until the wax is visible. Spot-meter the flame and watch the room go black.'
     },
     {
-      id: 'night', gl: 6, name: 'Night Street', skill: 'Light trails', concept: 'Tripod & bulb', ev: 2.0, cct: 3800,
-      desc: 'Cars stream past. A long exposure draws their lights as ribbons, if the camera stays still.',
-      subj: { min: 6, max: 20, def: 10, label: 'Road' }, bg: [28.0, 90.0, 1000.0],
-      speed: { label: 'Traffic speed', unit: 'm/s', min: 4, max: 25, step: 1, def: 12 },
-      start: { lens: 'kit', f: 22 }, moving: true, tripodHint: true,
-      tip: 'Tripod, ISO 100–400, f/8–f/11 and 8 seconds or more.'
+      id: 'night', gl: 6, three: true, footage: FF_FOOT('night'), video: true, place: 'Real footage', name: 'City Street at Night', skill: 'Light trails', concept: 'Tripod & long exposure', ev: 4.5, cct: 3400,
+      desc: 'Real video of traffic on a lit city street at night, filmed from a fixed tripod. A long exposure turns real headlights and tail lights into ribbons; a short one freezes the cars.',
+      subj: { min: 6, max: 60, def: 8, label: 'Road' }, bg: [60.0],
+      speed: null, start: { lens: 'kit', f: 22 }, moving: true, tripodHint: true,
+      tip: 'Tripod, ISO 100, f/8 to f/11 and 4 seconds or longer. Hand-held at 1/30 s the whole street shakes.'
+    },
+    {
+      id: 'cyclist', gl: 2, three: true, footage: FF_FOOT('cyclist'), video: true, place: 'Real footage', name: 'Cyclist Passing a Wall', skill: 'Freeze or pan', concept: 'Shutter speed', ev: 11.5, cct: 6000,
+      desc: 'Real 50 fps video of a cyclist riding past a stone wall. Freeze the wheels at 1/1000 s, let them blur at 1/30 s, or pan with the rider so the wall streaks and the rider stays sharp.',
+      subj: { min: 3, max: 10, def: 5, label: 'Cyclist' }, bg: [5.4],
+      speed: null, start: { lens: 'kit', f: 30 }, moving: true, panHint: true,
+      tip: 'Turn on Pan with subject and use 1/30 s. Without panning, 1/500 s or faster freezes the rider.'
+    },
+    {
+      id: 'jet', gl: 0, three: true, footage: FF_FOOT('jet'), video: true, place: 'Real footage', name: 'Jets at an Air Show', skill: 'Long lens, steady hands', concept: 'Shutter & shake', ev: 15.0, cct: 5800,
+      desc: 'Real 60 fps video of an aerobatic jet team trailing smoke, filmed while panning with them. You need a long lens to fill the frame, and every millimetre of focal length makes hand shake worse.',
+      subj: { min: 150, max: 800, def: 350, label: 'Jets' }, bg: [2000.0],
+      speed: null, start: { lens: 'tele', f: 200 }, moving: false,
+      tip: 'Use the 55-210 or the 100-400 at full zoom, 1/1000 s or faster, and keep image stabilisation on. Try 1/60 s hand-held and see the shake.'
     },
     {
       id: 'still3d', gl: -1, three: true, look: true, place: 'A concert hall', name: 'Still Life in a Concert Hall', skill: 'Depth of field', concept: 'Aperture & focus', ev: 7.5, cct: 5200,
@@ -256,12 +269,12 @@
 
   /* ---------- Camera modes ---------- */
   FF.MODES = [
-    { id: 'A+', label: 'A+', name: 'Scene Intelligent Auto', desc: 'Camera decides everything.', auto: ['N', 't', 'iso', 'ec', 'meter', 'wb', 'af', 'flash'] },
-    { id: 'SCN', label: 'SCN', name: 'Special Scene', desc: 'Picks settings for portrait, landscape or sports.', auto: ['N', 't', 'iso'] },
-    { id: 'P', label: 'P', name: 'Program AE', desc: 'Camera picks aperture and shutter. You choose the rest.', auto: ['N', 't'] },
-    { id: 'Tv', label: 'Tv', name: 'Shutter priority', desc: 'You pick the shutter speed. The camera picks the aperture.', auto: ['N'] },
-    { id: 'Av', label: 'Av', name: 'Aperture priority', desc: 'You pick the aperture. The camera picks the shutter speed.', auto: ['t'] },
-    { id: 'M', label: 'M', name: 'Manual', desc: 'You pick everything.', auto: [] }
+    { id: 'A+', label: 'A+', name: 'Scene Intelligent Auto', desc: 'Camera decides everything.', why: 'Use it when you just need the shot. You learn nothing about settings here.', auto: ['N', 't', 'iso', 'ec', 'meter', 'wb', 'af', 'flash'] },
+    { id: 'SCN', label: 'SCN', name: 'Special Scene', desc: 'Picks settings for portrait, landscape or sports.', why: 'Use it when you know the kind of subject but not yet the settings for it.', auto: ['N', 't', 'iso'] },
+    { id: 'P', label: 'P', name: 'Program AE', desc: 'Camera picks aperture and shutter. You choose the rest.', why: 'Use it for quick snapshots in changing light while you still choose ISO, white balance and compensation.', auto: ['N', 't'] },
+    { id: 'Tv', label: 'Tv', name: 'Shutter priority', desc: 'You pick the shutter speed. The camera picks the aperture.', why: 'Use it when movement matters: freeze a cyclist or jets at 1/1000 s, or blur a waterfall at 1/2 s.', auto: ['N'] },
+    { id: 'Av', label: 'Av', name: 'Aperture priority', desc: 'You pick the aperture. The camera picks the shutter speed.', why: 'Use it when depth of field matters: a soft portrait background at f/1.8, or a sharp landscape at f/8 to f/11.', auto: ['t'] },
+    { id: 'M', label: 'M', name: 'Manual', desc: 'You pick everything.', why: 'Use it when the light is steady or tricky: night streets, light trails, candles, anything the meter gets wrong.', auto: [] }
   ];
   FF.SCN = [
     { id: 'portrait', label: 'Portrait', desc: 'Widest aperture for a soft background.' },

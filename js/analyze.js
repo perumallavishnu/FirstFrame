@@ -28,11 +28,11 @@
   function motionInfo(plan) {
     const sc = FF.sceneById(plan.state.scene), cfg = plan.cfg, T = cfg.T, f = cfg.f, d = cfg.subjD, v = cfg.speed;
     let vs = 0;
-    if (sc.id === 'fan') vs = 2 * Math.PI * v / 60 * 0.21; else if (sc.id === 'water' || sc.id === 'car' || sc.id === 'night') vs = v; else if (sc.motion) vs = sc.motion(v);
+    if (sc.footage) vs = sc.footage.speed; else if (sc.id === 'fan') vs = 2 * Math.PI * v / 60 * 0.21; else if (sc.id === 'water' || sc.id === 'car' || sc.id === 'night') vs = v; else if (sc.motion) vs = sc.motion(v);
     const rel = Math.abs(vs - cfg.panRate * d);
     const subjPx = (rel * f / d) * T / P.SENSOR.pitch;
-    const bgPx = cfg.panRate * f * T / P.SENSOR.pitch;
-    return { vs, subjPx, bgPx, moving: vs > 0 };
+    const bgPx = Math.abs(cfg.panRate) * f * T / P.SENSOR.pitch;
+    return { vs, subjPx, bgPx, moving: Math.abs(vs) > 0 };
   }
 
   function fmtStops(x) { return (x > 0 ? '+' : '') + x.toFixed(1); }
@@ -55,7 +55,8 @@
     const add = (level, tag, title, detail, fix) => issues.push({ level, tag, title, detail, fix });
 
     /* ----- exposure ----- */
-    const subjScene = ['portrait', 'cafe', 'candle', 'fan', 'still3d'].includes(sc.id);
+    // real footage moves and its people have every skin tone, so it is judged on the whole frame (the candle keeps its flame check)
+    const subjScene = ['portrait', 'cafe', 'candle', 'fan', 'still3d'].includes(sc.id) && (!sc.footage || sc.id === 'candle');
     const target = srgbTarget(sc);
     const subjDelta = Math.log2(srgb2lin(target) / Math.max(1e-4, srgb2lin(px.subj)));
     const medDelta = Math.log2(srgb2lin(night ? 40 : 110) / Math.max(1e-4, srgb2lin(px.median)));
@@ -63,7 +64,7 @@
     if (px.clipHi > 0.12 && !night) { expLevel = px.clipHi > 0.3 ? 'bad' : 'warn'; expTitle = 'Highlights are clipped'; expDetail = Math.round(px.clipHi * 100) + '% of the picture is pure white, so detail there is gone for good.'; delta = -Math.min(2.5, Math.max(0.7, Math.log2(1 + px.clipHi * 4))); }
     if (subjScene && subjDelta > 1.0) { expLevel = subjDelta > 2 ? 'bad' : 'warn'; expTitle = 'The ' + sc.subj.label.toLowerCase() + ' is too dark'; expDetail = Math.abs(eff.ind) < 0.7 ? 'The camera exposed correctly for what it measured, but the bright parts of the scene fooled the meter.' : 'It is about ' + subjDelta.toFixed(1) + ' stops darker than it should be.'; delta = subjDelta; }
     else if (subjScene && subjDelta < -1.0) { expLevel = subjDelta < -2 ? 'bad' : 'warn'; expTitle = 'The ' + sc.subj.label.toLowerCase() + ' is too bright'; expDetail = 'It is about ' + (-subjDelta).toFixed(1) + ' stops brighter than it should be.'; delta = subjDelta; }
-    else if (!subjScene || expLevel === 'good') {
+    else if (!subjScene || (expLevel === 'good' && sc.id !== 'candle')) {   // a candle-lit room is meant to be dark once the flame is right
       if (medDelta > 1.2 && px.median < (night ? 14 : 70)) { expLevel = medDelta > 2.2 ? 'bad' : 'warn'; expTitle = 'Underexposed by about ' + medDelta.toFixed(1) + ' stops'; expDetail = 'The whole picture is darker than the middle of the histogram.'; delta = medDelta; }
       else if (medDelta < -1.2 && !night) { expLevel = 'warn'; expTitle = 'Overexposed by about ' + (-medDelta).toFixed(1) + ' stops'; expDetail = 'The picture is brighter than it needs to be.'; delta = medDelta; }
     }
