@@ -77,7 +77,7 @@
   L.renderAcademy = function (root) {
     const done = doneOf(), nextL = L.list.find((l) => !done[l.id]);
     root.replaceChildren(
-      h('div', { class: 'page-head' }, h('h1', null, 'Academy'), h('p', { class: 'lead' }, 'Fifteen short lessons that take you from “what do these buttons do?” to shooting confidently in manual. Every lesson has a live experiment that uses the same optics as the simulator, and a quick quiz.')),
+      h('div', { class: 'page-head' }, h('h1', null, 'Academy'), h('p', { class: 'lead' }, 'Sixteen short lessons that take you from “what do these buttons do?” to shooting confidently in manual. Every lesson has a live experiment that uses the same optics as the simulator, and a quick quiz.')),
       h('div', { class: 'course' },
         outline(null),
         h('div', { class: 'course-main' },

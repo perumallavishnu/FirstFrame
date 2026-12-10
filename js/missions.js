@@ -180,7 +180,7 @@
     const stars = (n) => '★'.repeat(n) + '☆'.repeat(3 - n);
     const total = M.list.reduce((a, m) => a + (data.missions[m.id] || 0), 0);
     root.replaceChildren(
-      h('div', { class: 'page-head' }, h('h1', null, 'Missions'), h('p', { class: 'lead' }, 'Nine short challenges. Each one drops you into a scene with a goal. Take a photo and the camera checks the result with the same numbers the analyzer uses: blur in pixels, exposure, noise, shake.'), h('div', { class: 'tag' }, total + ' / ' + M.list.length * 3 + ' stars')),
+      h('div', { class: 'page-head' }, h('h1', null, 'Missions'), h('p', { class: 'lead' }, 'Twelve short challenges. Each one drops you into a scene with a goal. Take a photo and the camera checks the result with the same numbers the analyzer uses: blur in pixels, exposure, noise, shake.'), h('div', { class: 'tag' }, total + ' / ' + M.list.length * 3 + ' stars')),
       h('div', { class: 'cards' }, M.list.map((m) => {
         const best = data.missions[m.id] || 0, sc = FF.sceneById(m.scene);
         return h('article', { class: 'card mission' + (M.active === m.id ? ' on' : '') },

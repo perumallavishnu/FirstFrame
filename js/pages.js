@@ -20,7 +20,7 @@
       h('section', { class: 'three' },
         h('a', { class: 'card feat', href: '#camera' }, h('h3', null, 'The camera in 3D'), h('p', null, 'Rotate the EOS R100, click every button and door, pull it apart in an exploded view, use its menu screen, and drag ten different lenses onto the mount.')),
         h('a', { class: 'card feat', href: '#simulator' }, h('h3', null, 'A camera that behaves'), h('p', null, 'Ten live scenes, three of them real 3D sets: a still life, a carousel at dusk and a cyclist. Depth of field, motion blur, panning, noise and flash all come from the settings you choose.')),
-        h('a', { class: 'card feat', href: '#academy' }, h('h3', null, 'Lessons with live experiments'), h('p', null, 'Fifteen short lessons. Drag a slider and the same optics as the simulator redraw the picture. 3D diagrams show the light path and the inside of the sensor.')),
+        h('a', { class: 'card feat', href: '#academy' }, h('h3', null, 'Lessons with live experiments'), h('p', null, 'Sixteen short lessons. Drag a slider and the same optics as the simulator redraw the picture. 3D diagrams show the light path and the inside of the sensor.')),
         h('a', { class: 'card feat', href: '#missions' }, h('h3', null, 'Photos that explain themselves'), h('p', null, 'Every shot gets a review: blur measured in pixels, focus, noise, a histogram, a 100% crop and plain-English advice on what went wrong.'))),
       h('section', { class: 'card why' },
         h('h2', null, 'Why the Canon EOS R100?'),
