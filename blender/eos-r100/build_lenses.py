@@ -7,6 +7,7 @@ renders; the app shows one lens at a time) with objects named <Kind>__<id>:
 Lens local frame: +Z forward along the optical axis, +Y = top (mount index), profile units mm.
 """
 import bpy, bmesh, json, math, os
+from build_lens import ring_text, front_depth
 from mathutils import Vector, Matrix
 
 mm = 0.001
@@ -119,6 +120,13 @@ def build(COL, M, lathe, text_mesh, new_obj, set_mat, motion, wrap_text, here):
         dome = [(0, tf - 2.2), (rg * 0.6, tf - 2.45), (rg, tf - 3.0), (rg, tf - 3.6), (0, tf - 3.6)]
         fe = obj(S("LENS_FrontElement"), lathe(S("LENS_FrontElement"), dome, 64), "glass", parent=front_parent, coll="LENS_GLASS")
         parts["front"] = (fe, tf - 2.2)
+        # front ring: "CANON LENS <model>" on the bezel between the glass and the rim, and the depth behind the glass
+        r_in, r_out = rg + 1.0, rf - 0.4
+        if spec.get("model") and spec.get("front_print", True) and r_out - r_in > 2.0:
+            face_z = lambda r, r_in=r_in, r_out=r_out, tf=tf: (tf - 1.2) + (max(r_in, min(r_out, r)) - r_in) * (1.2 / (r_out - r_in))
+            cap = max(1.0, min(1.4, (r_out - r_in) * 0.32))
+            obj(S("LENS_PrintFront"), ring_text(text_mesh, "lpf", "CANON LENS " + spec["model"], cap, (r_in + r_out) / 2, face_z), "print_grey", parent=front_parent)
+        front_depth(lathe, lambda n, me, m: obj(S(n), me, m, parent=front_parent), rg, tf - 3.6, max(5.0, min(16.0, tf * 0.45)))
         # internal (educational): aperture and element groups
         ta = tf * 0.45; ra = max(prof, key=lambda p: p[1])[1] * 0.62
         ap = obj(S("LENS_Aperture"), lathe(S("LENS_Aperture"), [(ra * 0.3, ta), (ra, ta), (ra, ta + 0.5), (ra * 0.3, ta + 0.5)], 7), "chip", coll="LENS_GLASS")

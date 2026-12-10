@@ -14,6 +14,8 @@ It runs in your web browser. You don't need a camera, an account or any download
 ![FirstFrame home page](docs/images/home.jpg)
 
 ## What's new
+- Bolder type: tall, condensed headlines (Hubot Sans) over a clean text face (Mona Sans), both self-hosted. The light theme now covers the home page story too.
+- Lenses look real up close. Each one carries its exact Canon name on the front ring (for example CANON LENS RF50mm F1.8 STM, read from Canon's photos), and the coated glass is see-through, so you look into the barrel past stepped inner rims instead of at a flat dark disc.
 - Shot Match, a new exam. The simulator takes a photo with hidden settings, and you recreate it with aperture, shutter speed and ISO. Level 1 changes one setting, level 2 two, level 3 all three. You get a score out of 100 split into brightness, background blur, motion and grain, a sentence for each saying what to change, and the target's settings after every attempt.
 - A calmer, more readable design for learning: a serif for headings, a clear sans for text, neutral greys, and the Academy laid out as a course with modules, progress and a "continue" button.
 - The whole site has a darker, film-set look: black backgrounds, warm white text and one amber colour for anything you can click. There is still a light theme behind the toggle in the top corner.

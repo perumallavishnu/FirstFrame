@@ -54,6 +54,19 @@
     scene.traverse((o) => {
       if (o.isMesh) { o.material = matCache.get(o.material) || (matCache.set(o.material, o.material.clone()), matCache.get(o.material)); o.castShadow = o.receiveShadow = false; }
     });
+    // coated front glass: near-black, a glossy top layer and thin-film iridescence, so the multi-coating shows
+    // green and magenta reflections as the lens turns, as real lens fronts do
+    // see-through, so the barrel's inner rims and the element behind show and give the glass depth
+    const coatedGlass = new T3.MeshPhysicalMaterial({ color: 0x0a1018, metalness: 0, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.03,
+      iridescence: 0.85, iridescenceIOR: 1.6, iridescenceThicknessRange: [280, 540], specularIntensity: 0.7, envMapIntensity: 1.1,
+      transparent: true, opacity: 0.42, depthWrite: false, name: 'MAT_Glass_Coated_Live' });
+    // baffle rims inside the barrel: satin dark metal that catches light in thin rings, as real lens interiors do
+    const baffle = new T3.MeshStandardMaterial({ color: 0x14161a, metalness: 0.7, roughness: 0.32, envMapIntensity: 1.4, name: 'MAT_Lens_Baffle' });
+    scene.traverse((o) => {
+      if (!o.isMesh) return;
+      if (/^LENS_FrontElement/.test(o.name)) { o.material = coatedGlass; o.renderOrder = 2; }
+      else if (/^LENS_InnerRim/.test(o.name)) o.material = baffle;
+    });
     const byName = {}; scene.traverse((o) => { if (o.name) byName[o.name] = o; });
     const body = byName[P.bodyRoot], lensRoot = byName[P.lensRoots.kit];
     if (!body) throw new Error('The camera model is missing ' + P.bodyRoot + '.');

@@ -137,6 +137,7 @@ M = {
     "steel": mat("MAT_Metal_Dark", (0.25, 0.25, 0.26), 0.35, metal=1.0),
     "gold": mat("MAT_Metal_Contacts", (0.95, 0.72, 0.32), 0.25, metal=1.0),
     "print": mat("MAT_Print_White", (0.9, 0.9, 0.9), 0.5),
+    "print_grey": mat("MAT_Print_LensGrey", (0.42, 0.42, 0.43), 0.55),  # Canon lens front-ring lettering
     "print_dark": mat("MAT_Print_Emboss", (0.035, 0.035, 0.037), 0.6),
     "red": mat("MAT_Print_Red", (0.62, 0.03, 0.03), 0.4),
     "screen": mat("MAT_Glass_Screen", (0.004, 0.004, 0.005), 0.06, coat=1.0),

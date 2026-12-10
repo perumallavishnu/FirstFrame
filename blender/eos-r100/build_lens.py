@@ -31,6 +31,29 @@ def wrap_text(text_mesh, name, body, size, R, t0, ang0_deg, depth=0.04):
     return me
 
 
+def ring_text(text_mesh, name, body, size, R, z_at, ang0_deg=90.0, depth=0.0):
+    """flat text bent into an arc on the lens's front ring (a plane facing +Z), centred at ang0 (90 = top), reading
+    left to right for someone facing the lens. z_at(r) gives the ring surface height at radius r (mm), so the text
+    follows a sloped bezel. Canon prints 'CANON LENS <model name>' here."""
+    me = text_mesh(name, body, size, depth)
+    a0 = math.radians(ang0_deg)
+    for v in me.vertices:
+        x, y = v.co.x / mm, v.co.y / mm
+        a = a0 - x / R; rr = R + y
+        v.co = Vector((rr * math.cos(a) * mm, rr * math.sin(a) * mm, (z_at(rr) + 0.04) * mm))
+    return me
+
+
+def front_depth(lathe, child_fn, r_glass, z_glass, depth_avail):
+    """what you see looking into a real lens: a polished retaining ring round the front glass, then matte black
+    baffle rims stepping inwards behind it (they give the glass its depth instead of a flat dark disc)"""
+    child_fn("LENS_RetainRing", lathe("LENS_RetainRing", [(r_glass - 0.2, z_glass - 0.1), (r_glass + 0.5, z_glass - 0.1), (r_glass + 0.5, z_glass + 0.15), (r_glass - 0.2, z_glass + 0.05)], 96), "alu")
+    steps = [(0.86, 0.38), (0.70, 0.66)] if depth_avail > 8 else [(0.82, 0.5)]
+    for k, (kr, kz) in enumerate(steps):
+        r = r_glass * kr; z = z_glass - depth_avail * kz
+        child_fn("LENS_InnerRim%d" % k, lathe("LENS_InnerRim%d" % k, [(r - 0.6, z), (r_glass * (kr + 0.12), z), (r_glass * (kr + 0.12), z + 0.6), (r - 0.6, z + 0.4)], 96), "body")
+
+
 def build(COL, M, mat, lathe, rbox, text_mesh, new_obj, set_mat, motion, anchor_fn=None):
     c = _P(69.3, 11.6, 34.9)
     root = bpy.data.objects.new("R100_Lens_Kit", None); COL["LENS_ASSEMBLY"].objects.link(root)
@@ -91,6 +114,10 @@ def build(COL, M, mat, lathe, rbox, text_mesh, new_obj, set_mat, motion, anchor_
                                                                (24.6, 41.6), (16.2, 40.8), (16.2, 39.8), (26.0, 39.8), (26.5, 6.0)], 128), "body")
     motion(ib, "slide", rng=[0.0, 0.034]); ib["ff_axis"] = [0.0, 0.0, 1.0]
     fe = child("LENS_FrontElement", lathe("LENS_FrontElement", [(0, 41.3), (8.0, 41.05), (14.0, 40.3), (16.0, 39.9), (16.0, 39.4), (0, 39.4)], 64), "glass", coll="LENS_GLASS", parent=ib)
+    # front ring: the lens name as Canon prints it (light grey capitals), on the sloped face between r 16.2 and 24.6
+    face_z = lambda r: 40.8 + (max(16.2, min(24.6, r)) - 16.2) * (0.8 / 8.4)
+    child("LENS_PrintFront", ring_text(text_mesh, "LENS_PrintFront", "CANON LENS RF-S18-45mm F4.5-6.3 IS STM", 1.25, 19.6, face_z), "print_grey", parent=ib)
+    front_depth(lathe, lambda n, me, m: child(n, me, m, parent=ib), 16.0, 39.4, 14.0)
 
     # internal (educational): aperture diaphragm and glass groups
     ap = child("LENS_Aperture", lathe("LENS_Aperture", [(6.0, 22.0), (23.5, 22.0), (23.5, 22.5), (6.0, 22.5)], 7), "chip", coll="LENS_GLASS")

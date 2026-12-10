@@ -23,11 +23,12 @@
 
 The amber accent was already the camera-screen accent, so it ties the page to the camera's own UI. It is a warm tungsten, not acid, and the cool rim keeps it from being a single-accent identity.
 
-## Type (revised 2026-12-09, see css/system.css)
-- Newsreader for headings, in sentence case: a serif in the tradition of photo magazines and camera handbooks, readable at display sizes.
-- Schibsted Grotesk for interface and body text: sturdy and very legible at small sizes.
+## Type (revised 2026-12-10, see css/system.css)
+- Hubot Sans, condensed to 75% width at weight 800, for tall, bold headlines in sentence case.
+- Mona Sans, its sister family at normal width, for interface and body text.
+- Both are GitHub's open-source families (SIL OFL 1.1), self-hosted in `assets/fonts/` with their licences.
 - IBM Plex Mono only for camera readouts (f/2.8, 1/250, ISO 400), with tabular figures.
-- No all-caps condensed headings, and no widely tracked uppercase labels. Both are default "AI" typography.
+- No widely tracked uppercase labels.
 
 ## Learning areas
 - Neutral greys, so photos are judged without a colour cast. The tungsten accent marks only primary actions, focus, the current page and progress.

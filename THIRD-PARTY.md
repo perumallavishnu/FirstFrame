@@ -8,6 +8,7 @@ The [MIT licence](LICENSE) covers the original work in this repository: code, le
 | [Poly Haven](https://polyhaven.com) panoramas | `img/pano/` | CC0 |
 | [Three.js](https://threejs.org) and [Lenis](https://lenis.darkroom.engineering) | Loaded from a CDN | MIT |
 | [GSAP](https://gsap.com) | See the README credits | GSAP standard licence |
-| Fonts | Loaded from Google Fonts | Their own licences |
+| [Hubot Sans](https://github.com/github/hubot-sans) and [Mona Sans](https://github.com/github/mona-sans) | `assets/fonts/` (self-hosted) | SIL Open Font License 1.1, see `assets/fonts/OFL-*.txt` |
+| IBM Plex Mono | Loaded from Google Fonts | SIL Open Font License 1.1 |
 
 Canon, EOS, Speedlite and RF are trademarks of Canon Inc. FirstFrame is not made by or affiliated with Canon Inc. The licence gives no rights to Canon's names, logos, product designs, photos or manuals. Anyone reusing the camera model is responsible for checking those rights.
