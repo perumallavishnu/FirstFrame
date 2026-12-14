@@ -11,7 +11,6 @@
       { h: 'Exposure compensation' },
       'In P, Tv and Av the camera aims for a middle-grey picture. A white wall comes out grey; a black cat comes out grey. Exposure compensation (EC) tells it to aim brighter (+) or darker (−) by a number of stops. Snow: +1. Dark moody scene: −1.',
       { lab: { title: 'Exposure compensation on a real beach portrait', scene: 'portrait', lens: 'prime', f: 50, N: 2.8, t: 1 / 1000, iso: 100, sliders: ['light', 't'], note: 'Real footage under a bright overcast sky. The “Light level” slider stands in for exposure compensation: push it up and the face brightens, but the sky behind her clips first.' } },
-      { sim: { label: 'Try each mode in the simulator' } }
     ],
     quiz: [
       { q: 'Which mode lets you set depth of field and keeps exposure automatic?', o: ['Tv', 'Av', 'M', 'A+'], a: 1, why: 'Av is aperture priority.' },
@@ -46,7 +45,6 @@
       { h: 'Why AF fails' },
       { ul: ['Too dark. The R100’s AF works down to about −2.5 EV with a bright lens; in dimmer light it hunts.', 'Low contrast: a plain wall or sky.', 'Too close: every lens has a minimum focus distance.', 'The subject moves faster than it can track.'] },
       { tip: 'In the simulator, switch to the Candlelit Table, stop down and watch the AF indicator. Then try Manual and use the focus slider.' },
-      { sim: { scene: 'candle', label: 'Open the candle scene' } }
     ],
     quiz: [
       { q: 'Which AF mode for a running dog?', o: ['One-Shot', 'Servo', 'Manual', 'Off'], a: 1, why: 'Servo keeps tracking.' },
@@ -77,7 +75,6 @@
       'A <b>zoom</b> covers a range, so it is flexible. A <b>prime</b> has one focal length and usually a wider maximum aperture, so it is brighter, sharper and gives softer backgrounds. Your feet become the zoom.',
       { h: 'Perspective' },
       'Wide lenses stretch distance and exaggerate things near the camera. Long lenses compress, making backgrounds look closer and larger. Perspective depends on where you stand, not the lens, but the lens decides how far back you must stand for the same framing.',
-      { sim: { label: 'Swap lenses in the simulator' } }
     ],
     quiz: [
       { q: 'A 50 mm lens on the R100 behaves like…', o: ['31 mm', '50 mm', '80 mm', '150 mm'], a: 2, why: '50 × 1.6 = 80 mm on full frame.' },
@@ -88,10 +85,9 @@
   add({ id: 'composition', min: 7, title: 'Composition basics', sum: 'Seeing like a photographer.',
     body: [
       'A technically perfect picture of a boring arrangement is still boring. These guides help.',
-      { ul: ['<b>Rule of thirds.</b> Imagine a 3×3 grid. Put the subject on a line or intersection, not dead centre. The simulator can show it: turn on the grid.', '<b>Leading lines.</b> Roads, fences and rivers lead the eye to the subject.', '<b>Framing.</b> Use doors, arches and branches to frame the subject.', '<b>Simplify.</b> Move so that clutter leaves the frame. Fewer things, clearer picture.', '<b>Look at the edges.</b> Check for stray objects touching the border before you press.', '<b>Change your height.</b> Crouch for children and pets; climb for a view.'] },
+      { ul: ['<b>Rule of thirds.</b> Imagine a 3×3 grid. Try placing the subject on a line or intersection. Compare it with a centred version, especially for a symmetrical scene. The simulator can show it: turn on the grid.', '<b>Leading lines.</b> Roads, fences and rivers lead the eye to the subject.', '<b>Framing.</b> Use doors, arches and branches to frame the subject.', '<b>Simplify.</b> Move so that clutter leaves the frame. Fewer things, clearer picture.', '<b>Look at the edges.</b> Check for stray objects touching the border before you press.', '<b>Change your height.</b> Crouch for children and pets; climb for a view.'] },
       { key: 'Great photographs are 90% deciding where to stand and when to press, and 10% settings.' },
       { tip: 'In the simulator, drag in the viewfinder to aim around the scene and click to place the focus point on the subject.' },
-      { sim: { label: 'Practise composing' } }
     ],
     quiz: [
       { q: 'The rule of thirds suggests…', o: ['Centre the subject', 'Place subjects near grid lines or intersections', 'Use three lenses', 'Shoot at 1/3 s'], a: 1, why: 'Off-centre placement feels dynamic.' },
@@ -103,7 +99,6 @@
     body: [
       'These are starting points, not laws. Adjust after looking at the result.',
       { table: [['Subject', 'Mode', 'Aperture', 'Shutter', 'ISO', 'Lens', 'Tip'], ['Portrait', 'Av', 'f/1.8–f/2.8', 'auto', 'Auto', '50 mm', 'Focus on the eye. Soft light from the side.'], ['Air show, birds', 'Tv', 'f/8', '1/1000–1/2000 s', 'Auto', '55-210 at 210 mm', 'IS on, Servo AF, burst.'], ['Cyclist, panning', 'Tv', 'auto', '1/30 s', 'Auto', '18-45 mm', 'Follow the rider and press halfway through the swing.'], ['Landscape', 'Av', 'f/8–f/11', 'auto (tripod if slow)', '100', '18 mm', 'Focus about a third into the scene.'], ['Sports / kids', 'Tv', 'auto', '1/500–1/1000', 'Auto', '55–210', 'Servo AF and burst.'], ['Pets', 'Tv or Av', 'f/2.8–f/5.6', '1/250+', 'Auto', '50 / kit', 'Eye level, patience.'], ['Waterfall', 'Tv or M', 'f/11–f/16', '½–2 s', '100', 'kit', 'Tripod, self-timer.'], ['Night street', 'M', 'f/8', '8–15 s', '100–400', 'kit', 'Tripod. Lights become trails.'], ['Candlelit indoor', 'Av', 'f/1.8', 'auto ≥1/60', '3200', '50 mm', 'Hold your breath. Brace your elbows.'], ['Macro-ish details', 'Av', 'f/5.6–f/8', 'auto', 'Auto', 'kit at 45 mm', 'Stand at the minimum focus distance.']] },
-      { sim: { label: 'Try these in the simulator' } }
     ],
     quiz: [
       { q: 'Best starting mode for a football match?', o: ['Av f/16', 'Tv 1/1000 s with Servo AF', 'M 1 s', 'A+ with flash'], a: 1, why: 'Motion requires a fast shutter.' },
@@ -119,7 +114,7 @@
       { ul: ['Each clip was filmed at one field of view, so zoom lenses stop at the widest view the clip covers.', 'You cannot walk around a recorded scene. The 3D scenes (the café, the carousel, the canal) let you move the camera.', 'Video is already compressed and its brightest highlights were clipped when it was filmed. The simulator expands flames and headlights back towards their real brightness, but the finest highlight detail is gone.'] },
       { h: 'Where to learn what' },
       '<b>3D Camera</b> is where you learn the equipment: camera types, every button and menu on the R100, lenses, filters and what each one is for. <b>Simulator</b>, <b>Missions</b> and <b>Shot Match</b> are where you learn to use it: choosing settings, reading the meter and getting the picture you meant.',
-      { sim: { scene: 'cyclist', label: 'Open the real cyclist' } }, { mission: 'panbike' }
+      { mission: 'panbike' }
     ],
     quiz: [
       { q: 'How does the simulator make a 1-second photo of the real waterfall?', o: ['It applies a blur filter', 'It blends every real video frame inside that second', 'It uses one frame only', 'It speeds up the video'], a: 1, why: 'A sensor collects light for the whole exposure, so the simulator blends all the frames in that time.' },
@@ -144,13 +139,18 @@
 
   /* ---------- glossary ---------- */
   FF.GLOSSARY = [
-    ['Aperture', 'The adjustable opening in the lens, measured as an f-number.'], ['APS-C', 'A sensor size about 22 × 15 mm, found in the EOS R100. Crop factor about 1.6.'], ['Auto ISO', 'The camera chooses ISO within a limit you set.'], ['AWB', 'Auto white balance.'], ['Bokeh', 'The look of out-of-focus areas, especially bright points of light.'],
+    ['Camera shake', 'Blur across the frame caused by camera movement. Try a faster shutter or a tripod.'],
+    ['Motion blur', 'Streaks left by movement during an exposure. If the background is sharp and the subject is blurred, try a faster shutter speed.'],
+    ['Kit lens', 'A lens sold with the camera body. Try its widest and longest settings before choosing a second lens.'],
+    ['Manual mode (M)', 'You set aperture and shutter speed. Turn off Auto ISO if you also want to choose ISO yourself.'],
+    ['One-Shot AF', 'Focus locks when the camera finds the subject. Use it for a subject that stays still.'],
+    ['Aperture', 'The adjustable opening in the lens, measured as an f-number.'], ['APS-C', 'A sensor size about 22 × 15 mm, found in the EOS R100. Crop factor about 1.6.'], ['Auto ISO', 'The camera chooses ISO within a limit you set.'], ['AWB', 'Auto white balance.'], ['Bokeh', 'The appearance of blur outside the focus area, especially in small points of light.'],
     ['Bracketing', 'Taking several shots at different exposures.'], ['Buffer', 'Memory that holds photos during a burst before they are written to the card.'], ['Burst', 'Continuous shooting at several frames per second.'], ['Circle of confusion', 'The disc an out-of-focus point of light becomes on the sensor.'], ['Clipping', 'Pure white or pure black pixels with no detail.'],
     ['Crop factor', 'Ratio of full-frame size to the sensor size. 1.6 for the R100.'], ['Depth of field', 'The range of distances that look acceptably sharp.'], ['Diffraction', 'Softening of fine detail when light passes through a very small aperture.'], ['Dynamic range', 'The span from the darkest to the brightest detail a sensor can record.'], ['EC (exposure compensation)', 'A request to the camera to shoot brighter or darker than its meter suggests.'],
-    ['EV (exposure value)', 'A number for scene or exposure brightness; each step is one stop.'], ['EVF', 'Electronic viewfinder.'], ['Exposure', 'The amount of light that reaches the sensor, and how bright the picture is.'], ['f-number', 'Focal length divided by aperture diameter. Smaller means a wider opening.'], ['Focal length', 'Millimetre distance that sets the angle of view.'],
+    ['EV (exposure value)', 'A number for scene or exposure brightness; each step is one stop.'], ['EVF', 'Electronic viewfinder.'], ['Exposure', 'The light collected by the sensor during a shot. Aperture and shutter time control this. ISO also affects how bright the result looks.'], ['f-number', 'Focal length divided by aperture diameter. Smaller means a wider opening.'], ['Focal length', 'Millimetre distance that sets the angle of view.'],
     ['Full frame', 'A 36 × 24 mm sensor, the size of 35 mm film.'], ['Histogram', 'A graph of how many pixels sit at each brightness.'], ['IS', 'Image stabilisation. Moves lens elements to cancel small hand movements.'], ['ISO', 'Amplification applied to the sensor signal.'], ['JPEG', 'A compressed, finished image file.'],
     ['Kelvin', 'The unit for colour temperature of light.'], ['Metering', 'How the camera measures scene brightness.'], ['Mirrorless', 'A camera with no mirror; the sensor shows a live view.'], ['ND filter', 'Neutral-density filter. A dark glass that cuts light to allow longer exposures.'], ['Noise', 'Random speckle caused by weak signal and amplification.'],
-    ['Panning', 'Following a moving subject with the camera during a slow exposure.'], ['Prime lens', 'A lens with one fixed focal length.'], ['RAW', 'A file with unprocessed sensor data.'], ['Servo AF', 'Autofocus that keeps tracking a moving subject.'], ['Shutter speed', 'How long the sensor is exposed.'],
-    ['Stop', 'A doubling or halving of light.'], ['Sunny 16', 'In bright sun, f/16 with a shutter speed of 1 / ISO gives a correct exposure.'], ['Hand-held rule', 'Use a shutter speed of at least 1 / (focal length × crop factor) to avoid visible shake.'], ['Telephoto', 'A long focal length that magnifies distant subjects.'], ['Tv / Av', 'Shutter priority / Aperture priority modes on Canon cameras.'], ['White balance', 'Correction for the colour of the light so that whites look white.'], ['Zoom lens', 'A lens that covers a range of focal lengths.']
+    ['Panning', 'Following a moving subject with the camera during a slow exposure.'], ['Prime lens', 'A lens with one fixed focal length.'], ['RAW', 'A file with unprocessed sensor data.'], ['Servo AF', 'Autofocus that keeps tracking a moving subject.'], ['Shutter speed', 'How long the sensor collects light. At 1/1000 s you can freeze motion that would blur at 1/30 s.'],
+    ['Stop', 'One stop means a factor of two. Doubling shutter time doubles the light captured. Doubling ISO changes brightness without collecting more light.'], ['Sunny 16', 'In bright sun, f/16 with a shutter speed of 1 / ISO is a starting point. Check highlights and adjust.'], ['Hand-held rule', 'Use a shutter speed of at least 1 / (focal length × crop factor) to avoid visible shake.'], ['Telephoto', 'A long focal length that magnifies distant subjects.'], ['Tv / Av', 'In Tv you choose the shutter speed to control motion. In Av you choose the aperture to control depth of field.'], ['White balance', 'Correction for the colour of the light so that whites look white.'], ['Zoom lens', 'A lens that covers a range of focal lengths.']
   ].sort((a, b) => a[0].localeCompare(b[0]));
 })();

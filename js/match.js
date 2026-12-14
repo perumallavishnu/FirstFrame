@@ -214,7 +214,7 @@
     };
     root.replaceChildren(
       h('div', { class: 'page-head' }, h('h1', null, 'Shot Match'),
-        h('p', { class: 'lead' }, 'The simulator takes a photo with hidden settings. You get the same scene and the same lens, and you recreate the photo with aperture, shutter speed and ISO. It is the closest thing to reading a real photo and knowing how it was made.')),
+        h('p', { class: 'lead' }, 'Recreate a reference photo with the same scene and lens. Look at motion first to estimate shutter speed, then background blur for aperture. Adjust ISO to match brightness. Try a single shot before the timed challenge.')),
       h('ol', { class: 'sm-how' },
         h('li', null, h('b', null, 'Level 1'), ' One setting differs from the target. Find which, and fix it.'),
         h('li', null, h('b', null, 'Level 2'), ' Two settings differ.'),

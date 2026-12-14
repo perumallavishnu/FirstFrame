@@ -51,7 +51,7 @@
       U.ctl('Aperture', ap, '− wider (f/1.8): brighter, softer background · + narrower (f/16): darker, more in focus.'),
       U.ctl('Shutter speed', sh, '− slower (1 s): brighter, motion blurs, hand shake shows · + faster (1/1000 s): darker, motion freezes.'),
       U.ctl('ISO', h('div', { class: 'grid', style: { gap: '8px' } }, iso, h('div', { class: 'row' }, isoAuto, isoMax)), '+ higher: brighter but grainier. Keep it as low as the light allows.'),
-      U.ctl('Exposure balance', bal.el, 'Light from the scene sits on one pan, your aperture, shutter and ISO on the other. Level is a correct exposure. Past 3 stops either way the meter blinks.'),
+      U.ctl('Exposure balance', bal.el, 'Light from the scene sits on one pan, your aperture, shutter and ISO on the other. Level means the meter expects a balanced exposure. A dark night scene may look better below zero. Past 3 stops either way the meter blinks.'),
       U.ctl('Exposure compensation', h('div', null, ec), 'Tells the camera to make the picture brighter (+) or darker (−) than it thinks is right. Not used in Manual.', ecVal),
       U.ctl('Metering mode', h('div', { class: 'row' }, meter, lockBtn), 'Spot reads only the centre of the frame. Aim at the face, press AE lock, then recompose.'),
       U.ctl('Live histogram', h('div', null, hist, readout), 'Left is shadows, right is highlights. A pile-up at the right edge means blown highlights.')

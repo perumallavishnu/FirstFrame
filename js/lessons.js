@@ -20,8 +20,8 @@
     if (b.lab) return FF.Renderer && FF.Renderer.ok ? FF.lab(b.lab) : h('div', { class: 'callout' }, 'The live experiment needs WebGL2, which this browser did not provide.');
     if (b.x) return FF.explain[b.x]();
     if (b.table) return h('div', { class: 'tablewrap' }, h('table', null, h('thead', null, h('tr', null, b.table[0].map((c) => h('th', null, c)))), h('tbody', null, b.table.slice(1).map((r) => h('tr', null, r.map((c) => h('td', { html: c })))))));
-    if (b.sim) return h('p', null, h('a', { class: 'btn primary', href: '#simulator', onclick: () => { if (b.sim.scene && FF.cam) { FF.cam.setScene(b.sim.scene); } } }, b.sim.label || 'Practise in the simulator'));
-    if (b.mission) { const ms = FF.missions.byId(b.mission); return ms ? h('p', null, h('a', { class: 'btn primary', href: '#missions' }, 'Take the mission: ' + ms.title)) : null; }
+
+    if (b.mission) { const ms = FF.missions.byId(b.mission); return ms ? h('p', null, h('button', { type: 'button', class: 'btn primary', onclick: () => FF.missions.start(ms.id) }, 'Start mission · ' + ms.title)) : null; }
     return null;
   }
 
@@ -38,12 +38,19 @@
         const inp = h('input', { type: 'radio', name, id, onchange: () => {
           if (box.dataset.done) return; box.dataset.done = '1'; answered++;
           const ok = oi === q.a; if (ok) right++;
-          Array.from(box.querySelectorAll('label')).forEach((lb, j) => { lb.classList.add(j === q.a ? 'right' : j === oi ? 'wrong' : ''); }); box.querySelectorAll('input').forEach((i) => (i.disabled = true));
+          Array.from(box.querySelectorAll('label')).forEach((lb, j) => { if (j === q.a || j === oi) lb.classList.add(j === q.a ? 'right' : 'wrong'); }); box.querySelectorAll('input').forEach((i) => (i.disabled = true));
           fb.textContent = (ok ? 'Correct. ' : 'Not quite. ') + q.why;
           if (answered === total) {
             const sc = Math.round(100 * right / total);
-            res.textContent = 'You scored ' + right + ' out of ' + total + '.' + (right === total ? ' Perfect!' : ' You can retake it by reloading the lesson.');
-            FF.progress.completeLesson(lesson.id, sc); window.dispatchEvent(new Event('ff-progress'));
+            res.textContent = 'You scored ' + right + ' out of ' + total + '.' + (right === total ? ' Perfect!' : ' Review the explanations and try again.');
+            FF.progress.completeLesson(lesson.id, sc);
+            const current = document.querySelector('.course-lesson .course-outline');
+            if (current) current.replaceWith(outline(lesson.id));
+            res.append(h('button', { type: 'button', class: 'btn sm', onclick: () => {
+              const fresh = quizBlock(lesson);
+              wrap.replaceWith(fresh);
+              fresh.querySelector('input').focus();
+            } }, 'Retry quiz')); window.dispatchEvent(new Event('ff-progress'));
           }
         } });
         box.append(h('label', { for: id, class: 'opt' }, inp, h('span', null, o)));
@@ -56,7 +63,7 @@
   }
 
   /* ----- course structure: five modules over the sixteen lessons ----- */
-  const MODULES = [
+  const MODULES = L.modules = [
     { name: 'Foundations', from: 0, to: 2 },
     { name: 'Exposure', from: 2, to: 7 },
     { name: 'Taking control', from: 7, to: 10 },
@@ -74,10 +81,35 @@
           h('a', { href: '#lesson-' + l.id, 'aria-current': l.id === currentId ? 'page' : null }, l.title)))))));
   }
 
+  const practice = L.practice = {
+    meet: ['Find the shutter button and the lens release. Which one would you press to take a picture?', 'camera', 'Explore the camera'],
+    light: ['Use the exploded view. Trace the light from the front of the lens to the sensor. What controls how long it reaches the sensor?', 'camera', 'Look inside the camera'],
+    triangle: ['In Manual with a fixed ISO, change 1/125 s to 1/250 s. Then open the aperture from f/8 to f/5.6. Compare brightness and motion.', 'simulator', 'Try Manual mode'],
+    aperture: ['Frame a portrait at 50 mm. In Av, compare f/1.8 and f/8 on the same face. Look at the background edges.', 'portrait', 'Try a portrait'],
+    shutter: ['Use Tv to compare 1/30 s and 1/1000 s. Look at the wheels. Which photo gives a stronger sense of speed?', 'cyclist', 'Photograph a cyclist'],
+    longexp: ['Turn on the tripod. Compare a short exposure with one second. Look for sharp buildings and streaks of light.', 'night', 'Try night traffic'],
+    iso: ['Keep the shutter and aperture fixed in Manual. Raise ISO from 400 to 1600. Check the shadows and the flame separately.', 'candle', 'Try candlelight'],
+    modes: ['Choose Av if background blur matters most. Switch to Tv if movement matters more. Which setting does the camera now choose?', 'water', 'Compare modes'],
+    metering: ['Compare the whole scene with a spot reading on the flame. Can you keep the flame detailed without brightening the room?', 'candle', 'Compare meter readings'],
+    focus: ['Focus on a nearby object, then on one farther away. Look for the sharpest edge in each shot.', 'still3d', 'Move the focus point'],
+    wb: ['Compare Daylight and Tungsten on the same table. Which makes a neutral surface look white? Which keeps the warmth?', 'cafe', 'Compare colour'],
+    lenses: ['Select the kit lens. Compare 18 mm and 45 mm from one position. What leaves the frame as you zoom in?', 'still3d', 'Try the kit lens'],
+    composition: ['Place the main subject in the centre, then off to one side. Check all four edges for distractions.', 'still3d', 'Reframe a scene'],
+    genres: ['Pick a subject. Decide what needs to stay sharp, then choose a starting shutter speed before looking at the suggested settings.', 'missions', 'Choose a mission'],
+    realfootage: ['Try freezing the cyclist, then follow the rider with panning enabled. Compare the rider and the background separately.', 'cyclist', 'Practise panning'],
+    raw: ['Review a recent shot. Which would you change on a second attempt, the brightness, focus or timing? Editing cannot recover missed focus.', 'portfolio', 'Review your photos']
+  };
+  function exercise(id) {
+    const [prompt, target, label] = practice[id];
+    const scene = FF.SCENES.some(s => s.id === target);
+    return h('aside', { class: 'field-task' }, h('h3', null, 'Try it yourself'), h('p', null, prompt),
+      h('a', { class: 'btn', href: '#' + (scene ? 'simulator' : target), onclick: e => { if (scene || target === 'simulator') { e.preventDefault(); FF.app.practice(scene ? target : 'fan', id); } } }, label));
+  }
+
   L.renderAcademy = function (root) {
     const done = doneOf(), nextL = L.list.find((l) => !done[l.id]);
     root.replaceChildren(
-      h('div', { class: 'page-head' }, h('h1', null, 'Academy'), h('p', { class: 'lead' }, 'Sixteen short lessons that take you from “what do these buttons do?” to shooting confidently in manual. Every lesson has a live experiment that uses the same optics as the simulator, and a quick quiz.')),
+      h('div', { class: 'page-head' }, h('h1', null, 'Academy'), h('p', { class: 'lead' }, 'New to cameras? Start with lesson 1. Each lesson takes 5–9 minutes. Answer every quiz question to save your progress in this browser.')),
       h('div', { class: 'course' },
         outline(null),
         h('div', { class: 'course-main' },
@@ -102,7 +134,7 @@
         outline(l.id),
         h('article', { class: 'lesson' },
           h('div', { class: 'page-head' }, h('p', { class: 'lesson-k' }, h('a', { href: '#academy' }, 'Academy'), ' / ' + mod.name + ' / lesson ' + (i + 1) + ' of ' + L.list.length + ', ' + l.min + ' min'), h('h1', null, l.title), h('p', { class: 'lead' }, l.sum)),
-          l.body.map(item), quizBlock(l),
+          l.body.map(item), exercise(id), quizBlock(l),
           h('nav', { class: 'lesson-nav', 'aria-label': 'Lesson navigation' },
             prev ? h('a', { class: 'ln-prev', href: '#lesson-' + prev.id }, h('span', null, 'Previous'), h('b', null, prev.title)) : h('span'),
             next ? h('a', { class: 'ln-next', href: '#lesson-' + next.id }, h('span', null, 'Next'), h('b', null, next.title)) : h('a', { class: 'ln-next', href: '#match' }, h('span', null, 'Finished the course'), h('b', null, 'Test yourself in Shot Match'))))));
@@ -117,10 +149,9 @@
       { h: 'Why the EOS R100?' },
       'It is Canon’s lowest-priced mirrorless camera, light enough to carry everywhere, with the same RF lens mount as the professional bodies. It has every exposure mode a beginner needs, from a fully automatic mode through to full manual. Whatever you learn here carries over to any other camera.',
       { tip: 'Open the simulator and look along the top of the camera: the mode dial, the shutter button and the screen. We will use all of them in the next lessons.' },
-      { sim: { label: 'Open the simulator' } }
     ],
     quiz: [
-      { q: 'Which three things does a camera control to make a picture?', o: ['Colour, contrast, sharpness', 'How much light, for how long, and how sensitive the sensor is', 'Lens, flash, battery', 'Zoom, focus, resolution'], a: 1, why: 'Aperture and shutter speed set how much light arrives and for how long; ISO sets how strongly the signal is amplified.' },
+      { q: 'Which three things does a camera control to make a picture?', o: ['Colour, contrast, sharpness', 'How much light, for how long, and how strongly the signal is amplified', 'Lens, flash, battery', 'Zoom, focus, resolution'], a: 1, why: 'Aperture and shutter speed set how much light arrives and for how long; ISO sets how strongly the signal is amplified.' },
       { q: 'What does the R100’s RF mount mean for you later?', o: ['Nothing', 'You can fit RF and RF-S lenses, including professional ones', 'You can use any brand’s lenses without an adapter', 'The camera cannot change lens'], a: 1, why: 'The R100 uses Canon’s RF mount, so you can upgrade lenses without changing body.' },
       { q: 'An electronic viewfinder shows you…', o: ['A direct optical view through the lens', 'A live video of what the sensor sees', 'Only the last photo', 'A grid of focus points'], a: 1, why: 'An EVF is a tiny screen fed by the sensor, so it can preview exposure before you shoot.' }
     ] });
@@ -155,7 +186,6 @@
       { table: [['Light', 'EV', 'A starting exposure at ISO 100'], ['Bright sun', '15', 'f/16 at 1/125 s (the “sunny 16” rule)'], ['Cloudy', '13', 'f/8 at 1/125 s'], ['Overcast or shade', '12', 'f/5.6 at 1/125 s'], ['Bright indoors', '8', 'f/2 at 1/60 s'], ['Lit street at night', '5', 'f/8 at 2 s on a tripod'], ['Candle', '3', 'f/1.8 at 1/15 s (or ISO 1600 at 1/60 s)']] },
       'Think of a balance: the scene’s light sits on one pan, and your aperture, shutter speed and ISO on the other. A correct exposure is when they balance. The simulator’s Exposure tab shows this balance live, with a meter from −3 to +3 stops that blinks when you are off the scale, and the Scene tab has light presets from bright sun to candle.',
       { lab: { title: 'Change the light, keep the picture', scene: 'water', f: 24, N: 11, t: 1 / 15, iso: 100, sliders: ['light', 't'], tripod: true, toggles: ['tripod'], note: 'Real waterfall footage. Dim the light by a few stops, then win the brightness back with a slower shutter. Watch the water turn from droplets to silk as you do.' } },
-      { sim: { scene: 'water', label: 'Try the light presets on the real waterfall' } }
     ],
     quiz: [
       { q: 'You change from f/4 to f/2.8. What happens to the light?', o: ['Halved', 'Doubled (one stop more)', 'Four times as much', 'No change'], a: 1, why: 'Each full f-stop step (f/2.8, 4, 5.6, 8…) halves or doubles the light.' },

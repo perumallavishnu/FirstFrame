@@ -33,7 +33,7 @@
     const acc = [['sd', 'An SD card, 64 GB or larger, UHS-I', 'Pick a known brand. Format it in the camera.'], ['bat', 'A spare LP-E17 battery', 'Mirrorless cameras use power for the screen. About 400 shots per charge.'], ['prime', 'RF 50 mm f/1.8 STM', 'The best first upgrade for portraits and low light.'], ['tele', 'RF-S 55-210 mm IS STM', 'Only if you shoot sport, birds or far-off things.'], ['strap', 'A comfortable strap', 'Wrist or sling. Saves drops.'], ['clean', 'Blower and microfibre cloth', 'Never wipe grit; blow it off first.'], ['tripod', 'A small tripod', 'Needed for night, water and self-timer pictures.'], ['bag', 'A padded bag or insert', 'Keeps the kit safe and dry.']];
     const have = U.store.get('gear', {});
     root.replaceChildren(
-      h('div', { class: 'page-head' }, h('h1', null, B.name), h('p', { class: 'lead' }, 'A small mirrorless camera designed for people moving up from a phone. This page lists what it can do, the ten lenses you can mount in the simulator, and what to buy first.')),
+      h('div', { class: 'page-head' }, h('h1', null, 'Lenses & gear'), h('p', { class: 'lead' }, 'Start with the Canon EOS R100 and its 18–45 mm kit lens. Compare the ten lenses by what you want to photograph. A wide lens fits more of a room into the frame. A telephoto makes distant subjects look larger.')),
       h('div', { class: 'two' },
         h('section', { class: 'card' }, h('h2', null, 'Specifications'), h('div', { class: 'tablewrap' }, h('table', { class: 'specs' }, h('tbody', null, B.specs.map((r) => h('tr', null, h('th', { scope: 'row' }, r[0]), h('td', null, r[1])))))), h('p', { class: 'small muted' }, 'Figures are from public Canon and retailer pages and may differ by region. Check the box before you buy.')),
         h('section', { class: 'card' }, h('h2', null, 'What it is good and bad at'), h('h3', null, 'Strengths'), h('ul', null, ['Light (about 356 g) and simple. You will carry it.', 'Good 24 MP image quality in daylight and decent indoors.', 'Fast, reliable face and eye autofocus.', 'Full set of manual controls.', 'RF mount, so lenses carry over to any later Canon body.'].map((t) => h('li', null, t))), h('h3', null, 'Limits to know about'), h('ul', null, ['No stabilisation in the body, so use IS lenses or faster shutters.', 'Fixed rear screen; no touch or flip.', 'Basic video: 4K with a heavy crop.', 'Smaller lens line-up than older systems, and fewer budget RF-S lenses.'].map((t) => h('li', null, t))), h('div', { class: 'callout' }, 'Prices change often, so this page lists none. A kit with the 18-45 mm lens is the usual way to start.'))),
@@ -67,21 +67,21 @@
     });
     return h('section', { class: 'kit' },
       h('div', { class: 'kit-figure' }, stage, readEl),
-      h('div', { class: 'kit-side' }, h('p', { class: 'muted' }, 'Tap a piece to drop it into the bag. Buy the first four before anything else. Tap a dashed spot to take a piece back out.'), list));
+      h('div', { class: 'kit-side' }, h('p', { class: 'muted' }, 'Tap a piece to drop it into the bag. Use the bag as a checklist. Try the kit lens before deciding which extras you need. Tap a dashed spot to take a piece back out.'), list));
   }
 
   pg.portfolio = function (root) {
     const pf = U.store.get('portfolio', []);
     const list = pf.length ? h('div', { class: 'gallery' }, pf.map((p, i) => h('figure', { class: 'card shot' },
       h('img', { src: p.thumb, alt: 'Photo: ' + FF.sceneById(p.scene).name, loading: 'lazy', width: 240, height: 160 }),
-      h('figcaption', null, h('b', null, FF.sceneById(p.scene).name), h('div', { class: 'mono small muted' }, p.mode + ' · ' + P.fmtShutter(p.tv) + ' s · ' + P.fmtAperture(p.N) + ' · ISO ' + Math.round(p.iso)), h('div', { class: 'row' }, h('span', { class: 'tag ' + (p.score >= 80 ? 'ok' : p.score >= 55 ? 'warn' : 'bad') }, 'Score ' + p.score), h('button', { class: 'btn sm', type: 'button', onclick: () => { pf.splice(i, 1); U.store.set('portfolio', pf); pg.portfolio(root); } }, 'Delete')))))) : h('div', { class: 'callout' }, 'No photos yet. Take some in the simulator and they will appear here, with the settings you used.');
-    root.replaceChildren(h('div', { class: 'page-head' }, h('h1', null, 'Portfolio'), h('p', { class: 'lead' }, 'The last ' + 24 + ' photos you took, with their settings and review score. They live in this browser only.'), pf.length ? h('button', { class: 'btn sm', type: 'button', onclick: () => { U.store.set('portfolio', []); pg.portfolio(root); } }, 'Clear all') : null), list);
+      h('figcaption', null, h('b', null, FF.sceneById(p.scene).name), h('div', { class: 'mono small muted' }, p.mode + ' · ' + P.fmtShutter(p.tv) + ' s · ' + P.fmtAperture(p.N) + ' · ISO ' + Math.round(p.iso)), h('div', { class: 'row' }, h('span', { class: 'tag ' + (p.score >= 80 ? 'ok' : p.score >= 55 ? 'warn' : 'bad') }, 'Score ' + p.score), h('button', { class: 'btn sm', type: 'button', onclick: () => { pf.splice(i, 1); U.store.set('portfolio', pf); pg.portfolio(root); } }, 'Delete')))))) : h('div', { class: 'callout' }, 'No photos yet. Take two shots of the same scene at different shutter speeds. ', h('a', { href: '#simulator' }, 'Open the simulator'));
+    root.replaceChildren(h('div', { class: 'page-head' }, h('h1', null, 'Portfolio'), h('p', { class: 'lead' }, 'Compare your last 24 simulator shots. Look for changes in shutter speed, aperture and ISO alongside each score. These previews stay in this browser.'), pf.length ? h('button', { class: 'btn sm', type: 'button', onclick: () => { if (!confirm('Delete all saved previews from this browser?')) return; U.store.set('portfolio', []); pg.portfolio(root); } }, 'Clear all') : null), list);
   };
 
   pg.glossary = function (root) {
     const q = h('input', { type: 'search', placeholder: 'Search terms', 'aria-label': 'Search glossary', class: 'search' }); const out = h('dl', { class: 'gloss' });
-    const paint = () => { const s = q.value.trim().toLowerCase(); out.replaceChildren(...FF.GLOSSARY.filter(([a, b]) => !s || (a + ' ' + b).toLowerCase().includes(s)).map(([a, b]) => h('div', { class: 'g' }, h('dt', null, a), h('dd', null, b)))); if (!out.children.length) out.append(h('p', { class: 'muted' }, 'No matches.')); };
+    const paint = () => { const s = q.value.trim().toLowerCase(); out.replaceChildren(...FF.GLOSSARY.filter(([a, b]) => !s || (a + ' ' + b).toLowerCase().includes(s)).map(([a, b]) => h('div', { class: 'g' }, h('dt', null, a), h('dd', null, b)))); if (!out.children.length) out.append(h('p', { class: 'muted' }, 'No matching terms. Try a shorter word or clear your search.')); };
     q.oninput = paint; paint();
-    root.replaceChildren(h('div', { class: 'page-head' }, h('h1', null, 'Glossary'), h('p', { class: 'lead' }, 'Photography words in plain language.'), q), out);
+    root.replaceChildren(h('div', { class: 'page-head' }, h('h1', null, 'Glossary'), h('p', { class: 'lead' }, 'Search by name or by what you see in a photo. Try “blur”, “light” or “ISO”.'), q), out);
   };
 })();
